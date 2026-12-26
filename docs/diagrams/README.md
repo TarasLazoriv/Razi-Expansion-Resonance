@@ -40,6 +40,18 @@ The four science totals include certification. The 40 Q and 40 H consumed there 
 
 [![Return one sample to the synthesizer. Reserve 310 matrices for the quantum packs.](en/matrix.png)](en/matrix.svg)
 
+## Mod Portal gallery
+
+The five diagrams above appear in the long description. Upload these separate 1600 × 900 PNGs to the gallery in order.
+
+| Gallery image | English | Ukrainian |
+| --- | --- | --- |
+| 01 · Resonance overview | [PNG](gallery/en/01-resonance.png) | [PNG](gallery/uk/01-resonance.png) |
+| 02 · Shared 248k equipment | [PNG](gallery/en/02-machines.png) | [PNG](gallery/uk/02-machines.png) |
+| 03 · Superconductor production | [PNG](gallery/en/03-superconductors.png) | [PNG](gallery/uk/03-superconductors.png) |
+
+Run `node docs/diagrams/gallery.cjs` to redraw the gallery. Run `python tools/mod_page.py` to export the ready-to-paste descriptions, offline guides and gallery ZIP to `dist/mod-page/`.
+
 ## Regeneration
 
 Run `node docs/diagrams/build.cjs` from the repository root with the same `sharp` dependency used by the machine artwork. The generator draws all icons and lettering locally. It writes only the ten SVGs and their matching PNGs. The reference renders used Sharp 0.35.5 on Windows with Segoe UI and Consolas. Check line lengths if using substitute fonts.

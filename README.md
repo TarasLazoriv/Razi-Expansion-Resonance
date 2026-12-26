@@ -2,20 +2,22 @@
 
 <img src="thumbnail.png" width="120" height="120" align="right" alt="Resonance">
 
+**Resonance** is an expansion for [Razi Protocol](https://mods.factorio.com/mod/razi-protocol) built around **deep integration of Exotic Space Industries into Razi Expansion**. The two now share machines, production lines and a research path from your first steel on Nauvis to Convergence.
+
+**Shared production.** Before your first rocket, use Krastorio crushers to prepare the ingredients for the Exotic Industries steel blend. Four 248k machines take over 43 recipes for washing, melting, casting and crystal growth.
+
+**Shared research.** Resonance retires eight redundant science packs. Four specialized packs take you from engineering on Nauvis through alien biology on Gaia to quantum research and orbital certification. That certification unlocks Convergence ignition.
+
 **Factorio 2.1 · Space Age · Razi Protocol · v0.1.3** · [MIT License](LICENSE)
 
 [Install or upgrade](#install-or-upgrade) · [Research](#research-on-gaia) · [Progression checks](PROGRESSION.md) · [Українською](docs/mod-page.uk.md)
-
-**One ore line, two casting options.** Feed a 248k caster today and connect a Space Age foundry to the same pipe later. On the full Razi Protocol profile, a line that averages 200 iron plates per 100 ore can produce 300 after that single change.
-
-Resonance brings Exotic Space Industries into Razi Protocol’s production and research trees. Start with machinery you already have on Nauvis. Later, build a research outpost on Gaia and ship its reference matrices to factories across the galaxy.
 
 > [!IMPORTANT]
 > **Upgrading an existing factory?** Keep an untouched save. If old Exotic Industries science packs are still in labs, [preserve the old slots for the first load](#moving-an-existing-save) so the mod can exchange their contents.
 
 ## Follow the metal
 
-Crush the ore, enrich it, then wash it in a purifier. The arc furnace melts the purified ore. Iron and copper follow the same process on separate lines. Each metal has its own melt, shared by both casting systems. Tin, gold, platinum and molybdenum also work with both systems.
+Crush the ore, enrich it, then wash it in a purifier. The arc furnace melts the purified ore. Run iron and copper on separate lines. With this setup, 100 ore yields an average of 200 plates in a 248k caster or 300 in a Space Age foundry. Each metal has its own melt, shared by both casting systems. Tin, gold, platinum and molybdenum also work with both systems.
 
 ![Iron and copper from ore to plates](docs/diagrams/en/ore.png)
 
@@ -95,7 +97,9 @@ Factorio removes the contents of deleted lab slots before a script can exchange 
 
 [Повний опис із п’ятьма схемами українською](docs/mod-page.uk.md)
 
-**Razi Expansion - Resonance** 0.1.3 містить усі функції колишнього балансера. Для встановлення достатньо одного архіву `razi-expansion-resonance_0.1.3.zip` на додачу до збірки Razi Protocol. Для нового фіналу потрібні Гея та сертифікація. Перед останньою поставкою Razi Protocol 3.8.3 також перевіряє дев’ять перемог у Nexus, робочі радари в семи системах, відвідані цілі експедицій і приймач Дайсона. Будувати чорну діру Exotic Industries необов’язково.
+**Resonance** — розширення для [Razi Protocol](https://mods.factorio.com/mod/razi-protocol). Його головна мета — **поглиблена інтеграція Exotic Space Industries у Razi Expansion**. Обидва моди тепер мають спільні машини, виробничі лінії та шлях досліджень від першої сталі на Наувісі до Конвергенції.
+
+Версія 0.1.3 містить усі функції колишнього балансера. Для встановлення достатньо одного архіву `razi-expansion-resonance_0.1.3.zip` на додачу до збірки Razi Protocol. Для нового фіналу потрібні Гея та сертифікація. Перед останньою поставкою Razi Protocol 3.8.3 також перевіряє дев’ять перемог у Nexus, робочі радари в семи системах, відвідані цілі експедицій і приймач Дайсона. Будувати чорну діру Exotic Industries необов’язково.
 
 **Перед першим відкриттям старої карти у 0.1.3** збережіть оригінал. Якщо в лабораторіях залишилися старі пакети EI або ви в цьому не впевнені, виконайте три кроки. Інакше Factorio прибере вміст вилучених слотів до обміну.
 

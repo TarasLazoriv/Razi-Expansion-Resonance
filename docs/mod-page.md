@@ -1,12 +1,14 @@
 # Razi Expansion - Resonance
 
-**One ore line, two casting options.** Feed a 248k caster today and connect a Space Age foundry to the same pipe later. On the full Razi Protocol profile, a line that averages 200 iron plates per 100 ore can produce 300 after that single change.
+**Resonance** is an expansion for [Razi Protocol](https://mods.factorio.com/mod/razi-protocol) built around **deep integration of Exotic Space Industries into Razi Expansion**. The two now share machines, production lines and a research path from your first steel on Nauvis to Convergence.
 
-Resonance brings Exotic Space Industries into Razi Protocol’s production and research trees. Start with machinery you already have on Nauvis. Later, build a research outpost on Gaia and ship its reference matrices to factories across the galaxy.
+**Shared production.** Before your first rocket, use Krastorio crushers to prepare the ingredients for the Exotic Industries steel blend. Four 248k machines take over 43 recipes for washing, melting, casting and crystal growth.
+
+**Shared research.** Resonance retires eight redundant science packs. Four specialized packs take you from engineering on Nauvis through alien biology on Gaia to quantum research and orbital certification. That certification unlocks Convergence ignition.
 
 ## Follow the metal
 
-Crush the ore, enrich it, then wash it in a purifier. The arc furnace melts the purified ore. Iron and copper follow the same process on separate lines. Each metal has its own melt, shared by both casting systems. Tin, gold, platinum and molybdenum also work with both systems.
+Crush, enrich and wash the ore, then melt it in an arc furnace. Keep iron and copper separate. For every 100 units of ore, expect an average of 200 plates in a 248k caster or 300 in a Space Age foundry. Both casters accept the same melt for each metal, including tin, gold, platinum and molybdenum.
 
 ![Iron and copper from ore to plates](diagrams/en/ore.png)
 
@@ -14,11 +16,11 @@ Combine wastewater from enrichment and washing for filtration. Keep metal-rich a
 
 ## Choose a route for your factory
 
-With limited power or space, direct smelting gets plates moving quickly. When ore is scarce, add crushing and enrichment. If calcite is plentiful, use Space Age foundries for both melting and casting. Their built-in productivity applies twice.
+Smelt directly to save space. Crush and enrich to save ore. With enough calcite, melt and cast in Space Age foundries to apply their productivity bonus twice.
 
 ![Five routes compared per 100 ore](diagrams/en/yield.png)
 
-These are long-run averages with standard casting, normal quality, no modules and no credit for recovered ore. A single delivery may leave part of a batch in a machine.
+Figures are long-run averages for standard casting at normal quality, without modules or recovered ore.
 
 ## Make steel before launch
 
@@ -26,11 +28,11 @@ Run two Krastorio crushers in parallel. Feed one iron plates and the other carbo
 
 ![Early steel from iron plates and carbonized coal](diagrams/en/steel.png)
 
-Existing machines take over many jobs that used to require separate Exotic Industries buildings. Dedicated equipment stays where it has a distinct job, including deep drilling, alien biology and resonance processing.
+Keep specialized machines for deep drilling, alien biology and resonance processing.
 
 ## Research on Gaia
 
-The matrix button opens a supply planner for your current research progress. It counts shared prerequisites once. Pack heat, power and lightning protection for Gaia. Repair a terminal or buy its blueprint for 100 knowledge, then reserve another 100 for the bio-chamber. Stand within 16 tiles of a working terminal to buy it.
+Open the matrix planner to see how many packs you still need. It counts shared prerequisites once. Pack heat, power and lightning protection for Gaia. Repair a terminal or buy its blueprint for 100 knowledge, then reserve another 100 for the bio-chamber. Stand within 16 tiles of a working terminal to buy it.
 
 ![Four research packs and the cost of certification](diagrams/en/research.png)
 
@@ -50,7 +52,7 @@ Certification opens the way to ignition. The campaign still requires five shipme
 
 ## Install or upgrade
 
-Use Factorio 2.1 with Space Age and the full Razi Protocol pack. The reference profile uses Razi Protocol 3.8.3. Enable **Razi Expansion - Resonance** alongside the pack. The former Expansion mod is included. Disable the separate Expansion and Resonance Transfer mods.
+Requires Factorio 2.1, Space Age and the full Razi Protocol pack. Tested with Razi Protocol 3.8.3. Enable **Razi Expansion - Resonance**. It includes Expansion. Disable standalone Expansion and Resonance Transfer.
 
 Keep an untouched save. If old Exotic Industries science packs are still in labs, enable **Resonance · Preserve legacy lab slots for one load** in Startup settings, restart and load the original. Save under a new name, turn the setting off and restart. For a fresh game, leave it off.
 

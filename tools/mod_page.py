@@ -3,6 +3,7 @@ import base64
 from html import escape
 from pathlib import Path
 import re
+import shutil
 from zipfile import ZipFile, ZIP_DEFLATED
 
 repo = Path(__file__).resolve().parents[1]
@@ -22,7 +23,7 @@ font:bold 13px/1.4 ui-monospace,monospace;letter-spacing:.06em;color:#ffc65c}
 header a{color:#8dd7ff}h1,h2{line-height:1.14;letter-spacing:-.035em;text-wrap:balance}
 h1{font-size:clamp(36px,6vw,64px);margin:.45em 0}h2{font-size:clamp(25px,4vw,36px);
 margin-top:2em;border-top:1px solid #2c4262;padding-top:1em}
-p{color:#cbd9ed;max-width:74ch}strong{color:#4be7cb}img{width:100%;display:block;
+p{color:#cbd9ed;max-width:74ch}strong{color:#4be7cb}p a{color:#8dd7ff}img{width:100%;display:block;
 border-radius:12px;border:1px solid #294469}figure{margin:30px 0}
 figure a{display:block;cursor:zoom-in}figcaption{display:flex;flex-wrap:wrap;gap:12px;
 font-size:14px;margin:8px 0;color:#a7bad6}figcaption a{color:#60def1;cursor:pointer}
@@ -82,6 +83,7 @@ def build(lang, archive):
             chunks.append(f'<h2>{escape(block[3:])}</h2>')
         else:
             body = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', escape(block))
+            body = re.sub(r'\[([^\]]+)\]\((https://[^\s)]+)\)', r'<a href="\2">\1</a>', body)
             chunks.append(f'<p>{body}</p>')
     assert figures == ['ore','yield','steel','research','matrix']
     switch = 'Українською' if en else 'English'
@@ -111,4 +113,10 @@ if __name__ == "__main__":
     with ZipFile(output / f"{prefix}-gallery.zip", "w", compression=ZIP_DEFLATED) as archive:
         for language in ('en', 'uk'):
             build(language,archive)
+            gallery = Path('gallery') / language
+            (output / gallery).mkdir(parents=True, exist_ok=True)
+            for name in ('01-resonance', '02-machines', '03-superconductors'):
+                image = gallery / (name + '.png')
+                shutil.copyfile(docs / 'diagrams' / image, output / image)
+                archive.write(output / image, image.as_posix())
     print(output)
