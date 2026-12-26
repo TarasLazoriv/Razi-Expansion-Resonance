@@ -1,0 +1,34 @@
+{
+  "fluid": [
+    ["ei-dirty-water", "kr-dirty-water"],
+    ["el_dirty_water", "kr-dirty-water"]
+  ],
+  "item": [
+    ["el_dirty_water-barrel", "kr-dirty-water-barrel"]
+  ],
+  "recipe": [
+    ["ei-molten-iron-pure-ore", "el_arc_pure_iron"],
+    ["ei-cast-iron-ingot", "el_cast_pure_iron"],
+    ["ei-molten-copper-pure-ore", "el_arc_pure_copper"],
+    ["ei-cast-copper-ingot", "el_cast_pure_copper"],
+    ["ei-dirty-water-landfill", "el_dirty_water_landfill"],
+    ["el_dirty_water-barrel", "kr-dirty-water-barrel"],
+    ["empty-el_dirty_water-barrel", "empty-kr-dirty-water-barrel"],
+    ["ei-dirty-water-flaring", "kr-dirty-water-flaring"],
+    ["ei-dirty-water-outlet", "kr-dirty-water-outlet"],
+    ["kr-burn-ei-dirty-water", "kr-burn-kr-dirty-water"],
+    ["maraxsis-fluid-void-ei-dirty-water", "maraxsis-fluid-void-kr-dirty-water"],
+    ["el_dirty_water-flaring", "kr-dirty-water-flaring"],
+    ["el_dirty_water-outlet", "kr-dirty-water-outlet"],
+    ["kr-burn-el_dirty_water", "kr-burn-kr-dirty-water"],
+    ["maraxsis-fluid-void-el_dirty_water", "maraxsis-fluid-void-kr-dirty-water"],
+    ["el_arc_pure_iron-flaring", "ei-molten-iron-flaring"],
+    ["el_arc_pure_iron-outlet", "ei-molten-iron-outlet"],
+    ["kr-burn-el_arc_pure_iron", "kr-burn-ei-molten-iron"],
+    ["maraxsis-fluid-void-el_arc_pure_iron", "maraxsis-fluid-void-ei-molten-iron"],
+    ["el_arc_pure_copper-flaring", "ei-molten-copper-flaring"],
+    ["el_arc_pure_copper-outlet", "ei-molten-copper-outlet"],
+    ["kr-burn-el_arc_pure_copper", "kr-burn-ei-molten-copper"],
+    ["maraxsis-fluid-void-el_arc_pure_copper", "maraxsis-fluid-void-ei-molten-copper"]
+  ]
+}

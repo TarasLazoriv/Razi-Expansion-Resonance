@@ -8,6 +8,9 @@ return {
   },
   -- Complete list of intended unlocks for each reassigned or added recipe.
   unlocks = {
+    ["el_dirty_water_landfill"] = {"el_lithium_tech", "ei-purifier"},
+    ["kr-dirty-water-barrel"] = {"el_purifier_tech", "kr-enriched-ores", "kr-air-purification", "nanotubes", "foundry"},
+    ["empty-kr-dirty-water-barrel"] = {"el_purifier_tech", "kr-enriched-ores", "kr-air-purification", "nanotubes", "foundry"},
     ["ei-steel-blend"] = {"ei-steam-crusher"},
     ["ei-steel-plate"] = {"ei-steam-crusher"},
     ["ei-crushed-copper"] = {"ei-crusher"},

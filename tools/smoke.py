@@ -20,13 +20,15 @@ parser.add_argument("--save", type=Path, help="Save ZIP to copy, defaults to new
 parser.add_argument("--no-uk", action="store_true", help="Disable razi-protocol-uk in the isolated copy")
 parser.add_argument("--zip", type=Path, help="Test the packaged ZIP instead of source")
 parser.add_argument("--fresh", action="store_true", help="Create a new map in the temporary profile first")
-parser.add_argument("--legacy-ore", action="store_true", help="Seed a pre-Resonance map with both sets of ore and inserter filters")
+parser.add_argument("--legacy-ore", action="store_true", help="Check ore, fluids, barrels and filter migration on a seeded map")
 parser.add_argument("--previous-zip", type=Path, help="Use an earlier 0.1.0 ZIP for the --legacy-ore setup")
 parser.add_argument("--production", action="store_true", help="Simulate full batches, including the 180-second recovery recipe")
 parser.add_argument("--seed", default="482967", type=int, help="Map seed for --fresh")
 args = parser.parse_args()
-if args.legacy_ore and (args.save or args.fresh):
-    parser.error("--legacy-ore creates its own test save")
+if args.legacy_ore and args.fresh:
+    parser.error("--legacy-ore already creates its own test save")
+if args.legacy_ore and args.save and args.previous_zip:
+    parser.error("choose an existing fixture save or a previous ZIP, not both")
 if args.previous_zip and not (args.legacy_ore and args.zip):
     parser.error("--previous-zip needs --legacy-ore and --zip")
 
@@ -78,8 +80,9 @@ def test(root):
             factorio_version="2.1", dependencies=["razi-protocol-balance", "exotic-space-industries-razi"])))
         shutil.copyfile(repo/"tests"/"ore-fixture.lua", setup/"control.lua")
         state["mods"].append(dict(name=fixture, enabled=True))
-    state["mods"].append(dict(name=name, enabled=not args.legacy_ore or bool(args.previous_zip)))
-    state["mods"].append(dict(name=probe, enabled=not args.legacy_ore))
+    seed_fixture = args.legacy_ore and not args.save
+    state["mods"].append(dict(name=name, enabled=not seed_fixture or bool(args.previous_zip)))
+    state["mods"].append(dict(name=probe, enabled=not seed_fixture))
     (mods/"mod-list.json").write_text(json.dumps(state))
     command = [binary/"factorio.exe", "--config", cfg, "--mod-directory", mods]
     def run(argv):
@@ -96,7 +99,7 @@ def test(root):
         return log
 
     save = root/"test-save.zip"
-    if args.fresh or args.legacy_ore:
+    if args.fresh or seed_fixture:
         print("Creating a new isolated map", flush=True)
         run(["--create", save, "--map-gen-seed", str(args.seed)])
         if args.legacy_ore:
@@ -119,8 +122,8 @@ def test(root):
     if result["failures"]:
         raise SystemExit(1)
     if args.legacy_ore and not result.get("ore_migration"):
-        raise RuntimeError("Missing ore migration check")
-    if args.production and result.get("production_cycles") != 52:
+        raise RuntimeError("Missing ore and fluid migration check")
+    if args.production and result.get("production_cycles") != 63:
         raise RuntimeError("Incomplete manufacturing simulation")
 
 

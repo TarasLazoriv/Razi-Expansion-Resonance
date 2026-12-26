@@ -1,6 +1,6 @@
--- Merge the solids after EI's original recipes have been balanced. The
--- effluents and melts have different consumers and volume units.
+-- Merge solids after balancing EI. The following pass normalizes fluids.
 local archive = require("shared.archive")
+local fluid_recipes = require("shared.fluids").recipes
 local ores = archive.ores
 
 local function redirect(rows)
@@ -18,7 +18,7 @@ local function apply()
     target.localised_description = {"item-description."..new}
   end
   for name, recipe in pairs(data.raw.recipe) do
-    if not archive.hidden[name] then
+    if not archive.hidden[name] or fluid_recipes[name] then
       redirect(recipe.ingredients)
       redirect(recipe.results)
       if ores[recipe.main_product] then recipe.main_product = ores[recipe.main_product] end
@@ -26,8 +26,7 @@ local function apply()
   end
   for _, m in ipairs{"iron","copper"} do
     for _, name in ipairs{"ei-"..m.."-chunk-purifier", "el_purify_"..m,
-                          "ei-"..m.."-ingot-pure-smelting", "ei-molten-"..m.."-pure-ore",
-                          "el_arc_pure_"..m, "ei-cast-"..m.."-ingot", "el_cast_pure_"..m} do
+                          "ei-"..m.."-ingot-pure-smelting", "el_arc_pure_"..m, "el_cast_pure_"..m} do
       local recipe = data.raw.recipe[name]
       recipe.localised_name = {"recipe-name."..name}
       recipe.localised_description = {"recipe-description."..name}

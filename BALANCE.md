@@ -71,17 +71,17 @@ Resonance owns this change because it already balances the EI recipes and depend
 
 These are long-run averages for either metal, excluding modules, by-products and ore returns. Crushing yields an average of 1.5 crushed ore per raw ore. Enrichment converts nine to six, then the washer converts enriched ore one to one. Direct smelting takes 9.6 seconds for three plates at crafting speed 1, preserving 3.2 seconds per plate. Crushing and enrichment retain productivity bonuses. The two ore washing recipes, enriched washing, direct smelting of purified ore, arc melting and casting have a productivity cap of zero.
 
-Both washes turn 10 raw ore into 5 purified ore. Fast washing uses 50 water in one second and supports water recovery. Water-saving washing uses 10 water in two seconds and can feed fluorite recovery. Keep their effluents separate. Each purified ore yields either 200 units for casting at 100 per plate or 20 units for casting at 10 per plate. The concentrated melt can share pipes with remelted scrap of the same metal. The iron variant also feeds EI steelmaking.
+Both washes turn 10 raw ore into 5 purified ore. Fast washing uses 50 water in one second. Water-saving washing uses 10 water in two seconds. Both discharge industrial dirty water into the same network as K2 enrichment. Acid purification still produces a separate metal-rich solution. Each purified ore yields 20 units of arc melt. Casting uses 10 per plate. Remelted plates and scrap feed the same line. Iron also feeds steelmaking.
 
 The recycler has a 25% chance to return the same purified ore. Refunding raw ore from a mixed stack would let the player run the same material through crushing and enrichment bonuses again.
 
 ### Sizing an ore line
 
-With normal machines at crafting speed 1, one fast washer or two water-saving washers produce five purified ore per second from ten raw ore per second. One arc furnace on the 200-unit recipe feeds two 100-unit casters for **10 plates per second**. A furnace on the 20-unit recipe feeds four 10-unit casters for **8 plates per second**. The latter also accepts remelted scrap through the same fluid network. Separate the two types of wastewater even if the washers feed a common belt.
+At crafting speed 1, one fast washer or two water-saving washers produce five purified ore per second from ten raw ore per second. One arc furnace feeds two casters for **10 plates per second**. Adding an extra furnace to process scrap requires extra casting capacity.
 
-In a full crushing and enrichment line, the crusher returns 5 ore per 100 on average. Filtering the 416⅔ units of K2 dirty water for the same metal returns another 0.4167 ore. Recirculating both streams gives a long-run average of **211.45 plates per 100 fresh ore** (`200 / (1 − 0.05 − 1/240)`). This assumes a steady supply of acid and water, no modules and no other input streams.
+In a full crushing and enrichment line, the crusher returns 5 ore per 100 on average. Enrichment produces 416⅔ units of industrial dirty water. Washing the enriched ore adds another 500. With same-metal filters, every 100 water returns an average of 0.1 ore. Sending only the enrichment stream to the filters yields 211.45 plates per 100 fresh ore on average. Filtering both streams for the same ore and recirculating it yields **212.58** (`200 / (1 − 0.05 − 1/240 − 0.005)`). This assumes a steady supply of acid and water, no modules and no other input streams.
 
-The later Space Age foundry retains a reason to ship calcite. On the reference profile, 40 enriched ore and one calcite yield 600 molten metal before productivity. With the foundry's built-in 50% bonus at both steps, standard casting gives 135 plates per 40 enriched ore over time. The arc route gives 80 without calcite. This comparison uses the separate Space Age melt, which cannot feed the two arc casting recipes.
+The later Space Age foundry retains a reason to ship calcite. On the reference profile, 40 enriched ore and one calcite yield 600 molten metal before productivity. With the foundry's built-in 50% bonus at both steps, standard casting gives 135 plates per 40 enriched ore over time. The arc route gives 80 without calcite. This comparison uses the separate Space Age melt, which cannot feed the arc casters.
 
 ## Material accounting
 
@@ -116,11 +116,11 @@ The later Space Age foundry retains a reason to ship calcite. On the reference p
 
 ## Коротко для гравця
 
-Очищену залізну руду з різних рецептів можна змішувати на одному конвеєрі. Те саме стосується мідної. Швидке промивання дає змогу повернути воду, а ощадне витрачає вп’ятеро менше води й дає сировину для флюориту. Стічні води відводьте окремими трубами.
+Для кожного металу є одна очищена руда, один дуговий розплав і один рецепт лиття плит. Швидке промивання дає вдвічі більшу пропускну здатність, а ощадне витрачає вп’ятеро менше води на партію. Стоки обох способів сумісні зі стоками збагачення. Кислотний розчин металів потребує окремої труби.
 
-Зі 100 руди без модулів і повернення побічних продуктів ви отримаєте 50 плит у звичайній печі, 75 після промивання або 100 після промивання й дугової плавки з литтям. Якщо перед промиванням подрібнити та збагатити руду, у середньому вийде 150 плит у печі або 200 у ливарні. Для виходу дугової печі 20 виберіть лиття на 10, для 200 — на 100.
+Зі 100 руди без модулів і повернення побічних продуктів ви отримаєте 50 плит у звичайній печі, 75 після промивання або 100 після промивання й дугової плавки з литтям. Якщо перед промиванням подрібнити та збагатити руду, у середньому вийде 150 плит у печі або 200 у ливарні.
 
-Для 10 плит за секунду без модулів поставте один очисник зі швидким промиванням або два з ощадним, одну дугову піч на 200 і дві ливарні на 100. Витрата становитиме 10 одиниць звичайної руди за секунду. На повній лінії зі збагаченням повертайте руду з дробарки та фільтра брудної води K2 на вхід дробарки. Тоді зі 100 одиниць свіжої руди в середньому вийде 211,45 плити.
+Для 10 плит за секунду без модулів поставте один очисник зі швидким промиванням або два з ощадним, одну дугову піч і дві ливарні. Витрата становитиме 10 одиниць звичайної руди за секунду. Якщо подрібнювати та збагачувати руду, фільтрувати стоки збагачення й промивання на той самий метал і повертати всю отриману руду в дробарку, зі 100 одиниць свіжої руди в середньому вийде 212,58 плити. [Аудит сумісності рідин](FLUIDS.md).
 
 На старті поставте окремі дробарки K2 для заліза й карбонізованого вугілля. Із 20 залізних плит і 4 одиниць карбонізованого вугілля отримаєте 10 сталевих плит. Повна переробка 75 шматків неодиму дає 30 зливків, звичайна плавка дає 25.
 

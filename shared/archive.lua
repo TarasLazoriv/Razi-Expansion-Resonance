@@ -57,6 +57,11 @@ local hidden = set{
 }
 archive.hidden = hidden
 archive.locked = {}
+for old in pairs(require("shared.fluids").recipes) do hidden[old] = true end
+archive.locked["el_dirty_water-barrel"] = true
+for _, suffix in ipairs{"-recycling", "-fluid-recovery", "-macerating", "-arcane-infusion-normal"} do
+  hidden["el_dirty_water-barrel"..suffix] = true
+end
 for old in pairs(archive.ores) do
   archive.locked[old] = true
   -- These generated services already exist for the common item. Do not

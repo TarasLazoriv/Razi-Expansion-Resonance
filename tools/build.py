@@ -46,18 +46,32 @@ def check():
     ores = {'ei-pure-'+m: 'el_pure_'+m for m in ('iron','copper')}
     mapping = json.loads((ROOT/'migrations/0.1.0-purified-ores.json').read_bytes())['item']
     assert sorted(map(tuple,mapping)) == sorted(ores.items())
+    fluids = json.loads((ROOT/'migrations/0.1.0-shared-fluids.json').read_bytes())
+    # Only equal-volume fluids can be migrated by renaming. Arc reserves
+    # must be scaled by the one-time Lua migration, never by both passes.
+    assert fluids['fluid'] == [['ei-dirty-water','kr-dirty-water'],['el_dirty_water','kr-dirty-water']]
+    assert fluids['item'] == [['el_dirty_water-barrel','kr-dirty-water-barrel']]
+    assert (ROOT/'migrations/0.1.0-arc-volumes.lua').is_file()
+    old_recipes = dict(fluids['recipe'])
+    assert len(old_recipes) == len(fluids['recipe']) == 23
+    assert not set(old_recipes).intersection(old_recipes.values())
     ore_recipes = {pattern.format(m) for m in ('iron','copper') for pattern in (
         'ei-{}-chunk-purifier','el_purify_{}','ei-{}-ingot-pure-smelting',
-        'ei-molten-{}-pure-ore','el_arc_pure_{}','ei-cast-{}-ingot','el_cast_pure_{}')}
+        'el_arc_pure_{}','el_cast_pure_{}')}
     source = locale('en')
     def tokens(value):
         return Counter(re.findall(r'__\d+__|__[A-Z_]+__[\w-]+__|\[[^\]]*\]|\\n', value))
     for lang in sorted(languages):
         entries = locale(lang)
         assert source.keys() == entries.keys(), (lang, entries.keys() ^ source.keys())
+        for barrel in ('kr-dirty-water-barrel','ei-dirty-water-barrel'):
+            for section in ('item-name.', 'recipe-name.', 'recipe-name.empty-'):
+                assert section+barrel in entries
         for key, value in entries.items():
             assert tokens(value) == tokens(source[key]), (lang,key)
+            assert not re.search(r'\[fluid=(?:el_arc_pure_(?:iron|copper)|ei-dirty-water|el_dirty_water)\]', value), (lang,key)
     for kind, ids in {'recipe':recipes|pack_ids|ore_recipes,'technology':newtech,'entity':machines,
+                      'fluid':{'ei-molten-iron','ei-molten-copper','kr-dirty-water','fi_dirty_water'},
                       'item':items|pack_ids|set(ores.values()),'mod':{name}}.items():
         for id in ids:
             for attr in ('name','description'):

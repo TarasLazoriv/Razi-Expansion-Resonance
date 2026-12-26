@@ -246,13 +246,16 @@ script.on_event(defines.events.on_tick, function()
     ["oil-refinery"]={"ei-bio-rocket-fuel"},
     ["electric-crusher"]={"ei-crushed-copper"},
     ["big-crusher"]={"ei-crushed-neodym"},
-    ["el_purifier"]={"ei-pure-crushed-neodym"},
+    ["el_purifier"]={"ei-pure-crushed-neodym","el_dirty_water_vent_2","el_dirty_water_landfill"},
     ["electric-furnace"]={},
     ["el_arc_furnace"]={"ei-molten-neodym"},
-    ["el_caster"]={"ei-cast-neodym-ingot"},
+    ["el_caster"]={"ei-cast-neodym-ingot","el_cast_pure_steel"},
+    ["ei-arc-furnace"]={"el_arc_pure_iron"},
+    ["ei-caster"]={"el_cast_pure_copper"},
     ["el_grower"]={"ei-high-energy-crystal-growing"},
     ["ei-metalworks-1"]={"ei-iron-mechanical-parts-metalworks"},
-    ["assembling-machine-3"]={"rxr-packager","rxr-matrix-bench",packs[1],packs[3]},
+    ["assembling-machine-3"]={"rxr-packager","rxr-matrix-bench",packs[1],packs[3],"empty-ei-dirty-water-barrel","empty-kr-dirty-water-barrel",
+                               "el_arc_pure_iron-barrel","empty-el_arc_pure_copper-barrel","fi_flourite","el_lithium_ore"},
     ["ei-nano-factory"]={packs[4]},
     ["kr-crusher"]={"ei-crushed-iron", "ei-crushed-iron-mechanical-parts", "ei-crushed-coke"}
   }
@@ -261,9 +264,9 @@ script.on_event(defines.events.on_tick, function()
       table.insert(tests.el_purifier,recipe)
     end
     table.insert(tests["electric-furnace"],"ei-"..m.."-ingot-pure-smelting")
-    table.insert(tests.el_arc_furnace,"ei-molten-"..m.."-pure-ore")
+    table.insert(tests.el_arc_furnace,"ei-molten-"..m.."-plate")
     table.insert(tests.el_arc_furnace,"el_arc_pure_"..m)
-    table.insert(tests.el_caster,"ei-cast-"..m.."-ingot")
+    table.insert(tests.el_arc_furnace,"ei-molten-"..m.."-mechanical-parts")
     table.insert(tests.el_caster,"el_cast_pure_"..m)
   end
   local bound = 0
@@ -279,7 +282,7 @@ script.on_event(defines.events.on_tick, function()
               recipe .. " incompatible with " .. trial.name .. "/" .. key)
       end
       r.enabled = true
-      local pos = {-35 + 10*(bound % 8), -30 + 10*math.floor(bound/8)}
+      local pos = {-35 + 10*(bound % 8), -35 + 10*math.floor(bound/8)}
       local entity = trial.create_entity{name=machine,position=pos,force=f}
       if entity then
         if entity.type~="furnace" then
@@ -310,7 +313,7 @@ script.on_event(defines.events.on_tick, function()
     end
   end
   report.machine_assignments = bound
-  check(bound==52,"incomplete machine checks")
+  check(bound==63,"incomplete machine checks")
   report.nauvis = {}
   for _, n in ipairs{"ei-deep-drill","ei-crystal-accumulator","ei-farstation"} do
     report.nauvis[n] = game.surfaces.nauvis.count_entities_filtered{name=n,force=f}

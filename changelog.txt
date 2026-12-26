@@ -9,7 +9,8 @@ Date: 2026-12-26
   Balancing:
     - Rebalance ore processing, steel, casting, scrap and the first matter stabilizer.
     - Merge purified iron and copper ore from EI and Expansion. Migrate existing stacks and filters.
-    - Smelt two purified ore into three plates or cast four. Keep both wastewater and molten metal systems separate.
+    - Smelt two purified ore into three plates or cast four. Share arc melts between EI and 248k and rescale stored metal.
+    - Connect standard washing, extraction and enrichment to K2 filters. Keep the metal-rich acid solution separate.
     - Retire duplicate machinery and generated recipes that bypass the progression.
     - Open steel blending before space travel. Support three extra inputs on the Krastorio crusher.
     - Let explorers unlock a craftable terminal on discovery of Gaia for 100 alien knowledge.

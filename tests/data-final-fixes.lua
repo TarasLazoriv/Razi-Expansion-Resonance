@@ -26,12 +26,12 @@ for _, m in ipairs({"iron","copper"}) do
   assert(raw.item[pure].stack_size >= raw.item[old].stack_size)
   output("ei-"..m.."-chunk-purifier",pure,5)
   input("ei-"..m.."-chunk-purifier","water",10)
-  output("ei-"..m.."-chunk-purifier","ei-dirty-water",10)
+  output("ei-"..m.."-chunk-purifier","kr-dirty-water",10)
   output("ei-"..m.."-extraction",pure,1)
   assert(raw.recipe["ei-"..m.."-extraction"].main_product==pure)
   input("el_purify_"..m,m.."-ore",10)
   input("el_purify_"..m,"water",50)
-  output("el_purify_"..m,"el_dirty_water",50)
+  output("el_purify_"..m,"kr-dirty-water",50)
   output("el_purify_"..m,pure,5)
   input("razi-purify-enriched-"..m,"kr-enriched-"..m,10)
   output("razi-purify-enriched-"..m,pure,10)
@@ -42,8 +42,17 @@ for _, m in ipairs({"iron","copper"}) do
   input("ei-"..m.."-ingot-pure-smelting",pure,2)
   input("ei-molten-"..m.."-pure-ore",pure,1)
   input("el_arc_pure_"..m,pure,1)
-  output("el_arc_pure_"..m,"el_arc_pure_"..m,200)
-  input("el_cast_pure_"..m,"el_arc_pure_"..m,100)
+  local common = "ei-molten-"..m
+  output("el_arc_pure_"..m,common,20)
+  input("el_cast_pure_"..m,common,10)
+  output(common.."-plate",common,10)
+  output(common.."-mechanical-parts",common,4)
+  input("el_arc_pure_"..m.."-barrel",common,5)
+  output("empty-el_arc_pure_"..m.."-barrel",common,5)
+  assert(raw.recipe[common.."-pure-ore"].hidden and raw.recipe["ei-cast-"..m.."-ingot"].hidden)
+  assert(raw.fluid["el_arc_pure_"..m].hidden and not raw.fluid[common].hidden)
+  assert(has(raw.recipe["el_arc_pure_"..m].categories,"ei-arc-furnace"))
+  assert(has(raw.recipe["el_cast_pure_"..m].categories,"ei-casting"))
   output("el_cast_pure_"..m,m.."-plate",1)
   output("ei-cast-"..m.."-ingot",m.."-plate",1)
   local recycle = raw.recipe[pure.."-recycling"]
@@ -61,6 +70,57 @@ for _, m in ipairs({"iron","copper"}) do
   output("ei-molten-"..m.."-pure-ore","ei-molten-"..m,20)
   input("ei-cast-"..m.."-ingot","ei-molten-"..m,10)
 end
+input("el_cast_pure_steel","ei-molten-iron",50)
+input("ei-molten-steel-mix","ei-molten-iron",30)
+input("ei-molten-steel-oxygen","ei-molten-iron",40)
+output("ei-excavator-running","kr-dirty-water",10)
+input("ei-dirty-water-fluorite","kr-dirty-water",50)
+input("el_dirty_water_landfill","kr-dirty-water",10000)
+output("empty-ei-dirty-water-barrel","kr-dirty-water",1000)
+output("empty-kr-dirty-water-barrel","kr-dirty-water",50)
+local mappings = require("__razi-expansion-resonance__.shared.fluids")
+local fluid_count, fluid_recipes, public_fluids, aliases = 0, 0, {}, 0
+for name, r in pairs(raw.recipe) do
+  local fluid_recipe = false
+  for _, rows in ipairs{r.ingredients or {},r.results or {}} do
+    for _, row in ipairs(rows) do
+      if row.type=="fluid" then
+        assert(not mappings.melts[row.name] and not mappings.water[row.name], name.." still uses "..row.name)
+        fluid_recipe = true
+        if not r.hidden and not public_fluids[row.name] then
+          public_fluids[row.name] = true
+          fluid_count = fluid_count+1
+        end
+      end
+    end
+  end
+  if fluid_recipe then fluid_recipes = fluid_recipes+1 end
+  if mappings.recipes[name] then
+    assert(r.hidden and not r.enabled and raw.recipe[mappings.recipes[name]], "duplicate fluid job "..name)
+    aliases = aliases+1
+  end
+end
+for name, machine in pairs(raw["assembling-machine"]) do
+  for _, box in ipairs(machine.fluid_boxes or {}) do
+    assert(not mappings.water[box.filter] and not mappings.melts[box.filter], "obsolete port filter "..name)
+  end
+end
+for _, id in ipairs{"el_dirty_water","ei-dirty-water","el_arc_pure_iron","el_arc_pure_copper"} do
+  assert(raw.fluid[id].hidden and not public_fluids[id], id)
+end
+for _, id in ipairs{"kr-dirty-water","fi_dirty_water","molten-iron","molten-copper","ei-molten-iron","ei-molten-copper"} do
+  assert(public_fluids[id], id)
+end
+for _, m in ipairs{"iron","copper"} do
+  input("casting-"..m,"molten-"..m,20)
+  output("casting-"..m,m.."-plate",2)
+  assert(raw.recipe["ei-molten-"..m.."-plate"].maximum_productivity==0)
+  for _, name in ipairs{"el_arc_pure_"..m,"el_cast_pure_"..m} do
+    assert(not raw.recipe[name].hidden)
+  end
+end
+log("[rxr-check] Fluid audit: "..fluid_count.." distinct fluids in visible recipes, "..fluid_recipes..
+    " recipes including hidden jobs, "..aliases.." redirects")
 for _, m in ipairs({"gold","lead"}) do
   input("ei-molten-"..m.."-plate",m.."-plate",3)
   output("ei-molten-"..m.."-pure-ore","ei-molten-"..m,20)
