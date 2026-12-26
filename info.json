@@ -1,6 +1,6 @@
 {
   "name": "razi-expansion-resonance",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "Razi Expansion - Resonance",
   "author": "Taras Lazoriv",
   "factorio_version": "2.1",
@@ -10,7 +10,7 @@
     "base >= 2.1.25",
     "space-age",
     "razi-protocol >= 3.8.3",
-    "razi-protocol-balance >= 0.1.13",
+    "razi-protocol-balance >= 0.1.14",
     "exotic-space-industries-razi >= 1.1.11",
     "Krastorio2 >= 2.1.4",
     "Krastorio2-spaced-out >= 2.0.19",

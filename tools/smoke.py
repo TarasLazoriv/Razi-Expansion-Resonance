@@ -19,6 +19,7 @@ parser.add_argument("--profile", type=Path, default=Path(os.environ.get("APPDATA
 parser.add_argument("--save", type=Path, help="Save ZIP to copy, defaults to newest")
 parser.add_argument("--no-uk", action="store_true", help="Disable razi-protocol-uk in the isolated copy")
 parser.add_argument("--zip", type=Path, help="Test the packaged ZIP instead of source")
+parser.add_argument("--expansion", type=Path, help="Load the matching Expansion ZIP on the test pass only")
 parser.add_argument("--fresh", action="store_true", help="Create a new map in the temporary profile first")
 parser.add_argument("--legacy-ore", action="store_true", help="Check ore, fluids, barrels and filter migration on a seeded map")
 parser.add_argument("--previous-zip", type=Path, help="Use an earlier 0.1.0 ZIP for the --legacy-ore setup")
@@ -57,8 +58,23 @@ def test(root):
             shutil.copyfile(p, mods/p.name)
     if (source/"mod-settings.dat").is_file():
         shutil.copyfile(source/"mod-settings.dat", mods/"mod-settings.dat")
-    if args.zip:
-        shutil.copyfile(args.previous_zip or args.zip, mods/f"{name}_{version}.zip")
+    seed_fixture = args.legacy_ore and not args.save
+    def install_expansion():
+        if not args.expansion:
+            return
+        with zipfile.ZipFile(args.expansion) as z:
+            base = json.loads(z.read(args.expansion.stem+"/info.json"))
+        assert base["name"] == "razi-protocol-balance" and args.expansion.stem == base["name"]+"_"+base["version"]
+        shutil.copyfile(args.expansion, mods/args.expansion.name)
+        entry = next(m for m in state["mods"] if m["name"] == base["name"])
+        entry.update(enabled=True, version=base["version"])
+    if not seed_fixture:
+        install_expansion()
+    if args.previous_zip:
+        assert args.previous_zip.name.startswith(name+"_") and args.previous_zip.suffix == ".zip"
+        shutil.copyfile(args.previous_zip, mods/args.previous_zip.name)
+    elif args.zip:
+        shutil.copyfile(args.zip, mods/f"{name}_{version}.zip")
     else:
         addon = mods/f"{name}_{version}"
         addon.mkdir()
@@ -80,7 +96,6 @@ def test(root):
             factorio_version="2.1", dependencies=["razi-protocol-balance", "exotic-space-industries-razi"])))
         shutil.copyfile(repo/"tests"/"ore-fixture.lua", setup/"control.lua")
         state["mods"].append(dict(name=fixture, enabled=True))
-    seed_fixture = args.legacy_ore and not args.save
     state["mods"].append(dict(name=name, enabled=not seed_fixture or bool(args.previous_zip)))
     state["mods"].append(dict(name=probe, enabled=not seed_fixture))
     (mods/"mod-list.json").write_text(json.dumps(state))
@@ -103,7 +118,9 @@ def test(root):
         print("Creating a new isolated map", flush=True)
         run(["--create", save, "--map-gen-seed", str(args.seed)])
         if args.legacy_ore:
+            install_expansion()
             if args.previous_zip:
+                (mods/args.previous_zip.name).unlink()
                 shutil.copyfile(args.zip, mods/f"{name}_{version}.zip")
             for m in state["mods"]:
                 if m["name"] in (name, probe):
@@ -119,11 +136,13 @@ def test(root):
         raise RuntimeError(log[-1900:])
     result = json.loads(report.read_bytes())
     print(json.dumps(result, indent=2))
+    if result["version"] != version:
+        raise RuntimeError(f"Expected {version}, got {result['version']}")
     if result["failures"]:
         raise SystemExit(1)
     if args.legacy_ore and not result.get("ore_migration"):
         raise RuntimeError("Missing ore and fluid migration check")
-    if args.production and result.get("production_cycles") != 63:
+    if args.production and result.get("production_cycles") != 92:
         raise RuntimeError("Incomplete manufacturing simulation")
 
 

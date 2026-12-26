@@ -42,14 +42,15 @@ for _, m in ipairs({"iron","copper"}) do
   input("ei-"..m.."-ingot-pure-smelting",pure,2)
   input("ei-molten-"..m.."-pure-ore",pure,1)
   input("el_arc_pure_"..m,pure,1)
-  local common = "ei-molten-"..m
+  local common, old_melt = "molten-"..m, "ei-molten-"..m
   output("el_arc_pure_"..m,common,20)
   input("el_cast_pure_"..m,common,10)
-  output(common.."-plate",common,10)
-  output(common.."-mechanical-parts",common,4)
+  output(old_melt.."-plate",common,3)
+  output(old_melt.."-mechanical-parts",common,1)
+  input("kr-burn-"..old_melt,common,100)
   input("el_arc_pure_"..m.."-barrel",common,5)
   output("empty-el_arc_pure_"..m.."-barrel",common,5)
-  assert(raw.recipe[common.."-pure-ore"].hidden and raw.recipe["ei-cast-"..m.."-ingot"].hidden)
+  assert(raw.recipe[old_melt.."-pure-ore"].hidden and raw.recipe["ei-cast-"..m.."-ingot"].hidden)
   assert(raw.fluid["el_arc_pure_"..m].hidden and not raw.fluid[common].hidden)
   assert(has(raw.recipe["el_arc_pure_"..m].categories,"ei-arc-furnace"))
   assert(has(raw.recipe["el_cast_pure_"..m].categories,"ei-casting"))
@@ -67,12 +68,12 @@ for _, m in ipairs({"iron","copper"}) do
                       "ei-cast-"..m.."-ingot", "el_arc_pure_"..m, "el_cast_pure_"..m} do
     assert(raw.recipe[id].maximum_productivity==0 and not raw.recipe[id].allow_productivity, id)
   end
-  output("ei-molten-"..m.."-pure-ore","ei-molten-"..m,20)
-  input("ei-cast-"..m.."-ingot","ei-molten-"..m,10)
+  output(old_melt.."-pure-ore",common,20)
+  input("ei-cast-"..m.."-ingot",common,10)
 end
-input("el_cast_pure_steel","ei-molten-iron",50)
-input("ei-molten-steel-mix","ei-molten-iron",30)
-input("ei-molten-steel-oxygen","ei-molten-iron",40)
+input("el_cast_pure_steel","molten-iron",50)
+input("ei-molten-steel-mix","molten-iron",30)
+input("ei-molten-steel-oxygen","molten-iron",40)
 output("ei-excavator-running","kr-dirty-water",10)
 input("ei-dirty-water-fluorite","kr-dirty-water",50)
 input("el_dirty_water_landfill","kr-dirty-water",10000)
@@ -85,7 +86,7 @@ for name, r in pairs(raw.recipe) do
   for _, rows in ipairs{r.ingredients or {},r.results or {}} do
     for _, row in ipairs(rows) do
       if row.type=="fluid" then
-        assert(not mappings.melts[row.name] and not mappings.water[row.name], name.." still uses "..row.name)
+        assert(not mappings.melts[row.name] and not mappings.equal[row.name] and not mappings.water[row.name], name.." still uses "..row.name)
         fluid_recipe = true
         if not r.hidden and not public_fluids[row.name] then
           public_fluids[row.name] = true
@@ -102,14 +103,65 @@ for name, r in pairs(raw.recipe) do
 end
 for name, machine in pairs(raw["assembling-machine"]) do
   for _, box in ipairs(machine.fluid_boxes or {}) do
-    assert(not mappings.water[box.filter] and not mappings.melts[box.filter], "obsolete port filter "..name)
+    assert(not mappings.water[box.filter] and not mappings.melts[box.filter] and not mappings.equal[box.filter], "obsolete port filter "..name)
   end
 end
 for _, id in ipairs{"el_dirty_water","ei-dirty-water","el_arc_pure_iron","el_arc_pure_copper"} do
   assert(raw.fluid[id].hidden and not public_fluids[id], id)
 end
-for _, id in ipairs{"kr-dirty-water","fi_dirty_water","molten-iron","molten-copper","ei-molten-iron","ei-molten-copper"} do
+for _, id in ipairs{"kr-dirty-water","fi_dirty_water","molten-iron","molten-copper"} do
   assert(public_fluids[id], id)
+end
+for _, map in ipairs{mappings.melts,mappings.equal} do
+  for old, new in pairs(map) do
+    assert(raw.fluid[old].hidden and not public_fluids[old] and public_fluids[new], old)
+  end
+end
+for metal, qty in pairs{gold=20,tin=20,molybdenum=15,platinum=5} do
+  local fluid = mappings.melts["razi-arc-"..metal]
+  local arc, caster = "razi-arc-purified-"..metal, "razi-cast-"..metal
+  local native = metal=="platinum" and "platin-plate" or "casting-"..metal
+  local plates = metal=="platinum" and 1 or 2
+  output(arc,fluid,qty)
+  input(caster,fluid,10)
+  output(caster,metal.."-plate",1)
+  input(native,fluid,10*plates)
+  output(native,metal.."-plate",plates)
+  assert(raw.recipe[arc].maximum_productivity==0 and raw.recipe[caster].maximum_productivity==0)
+end
+for _, metal in ipairs{"lead","tin"} do
+  output("razi-purify-enriched-"..metal,"razi-purified-"..metal,9)
+end
+output("razi-arc-purified-titanium","razi-arc-titanium",100)
+-- Upper bounds from the actual recipe costs, including the pickled variants.
+assert(raw["assembling-machine"].foundry.effect_receiver.base_effect.productivity==0.5)
+input("casting-iron-gear-wheel","molten-iron",5)
+input("casting-pickled-iron-gear-wheel","molten-iron",3.75)
+input("casting-pickled-iron-gear-wheel","kr-hydrogen-chloride",5)
+assert(raw.recipe["ei-cable-to-plates"].hidden and not raw.recipe["ei-cable-to-plates"].enabled)
+for name, pair in pairs{
+  ["ei-gear-to-plates"]={"iron-gear-wheel","iron-plate"},
+  ["ei-iron-stick-to-iron-parts"]={"iron-stick","ei-iron-mechanical-parts"},
+  ["ei-cable-to-copper-parts"]={"copper-cable","ei-copper-mechanical-parts"}
+} do
+  input(name,pair[1],4)
+  output(name,pair[2],1)
+  assert(raw.recipe[name].maximum_productivity==0)
+end
+for product, spec in pairs{
+  ["iron"]={"iron",2,3}, ["copper"]={"copper",2,3},
+  ["iron-gear-wheel"]={"iron",1,3/4}, ["iron-stick"]={"iron",4,1/4},
+  ["copper-cable"]={"copper",2,1/4}
+} do
+  for _, prefix in ipairs{"casting-","casting-pickled-"} do
+    local r = raw.recipe[prefix..product]
+    local fluid = "molten-"..spec[1]
+    local cost
+    for _, row in ipairs(r.ingredients) do if row.name==fluid then cost=row.amount end end
+    output(r.name,product==spec[1] and product.."-plate" or product,spec[2])
+    assert(r.allow_productivity and r.maximum_productivity>=0.5)
+    assert(r.maximum_productivity<=1 and spec[2]*spec[3]*(1+r.maximum_productivity)<cost, r.name)
+  end
 end
 for _, m in ipairs{"iron","copper"} do
   input("casting-"..m,"molten-"..m,20)

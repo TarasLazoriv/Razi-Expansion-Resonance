@@ -1,6 +1,6 @@
-# Resonance 0.1.0 · Production notes
+# Resonance 0.1.1 · Production notes
 
-Reference profile · Factorio 2.1.28, Razi Protocol 3.8.3, Expansion 0.1.13, Exotic Space Industries Razi 1.1.12. Figures assume normal quality, standard cost, no modules or beacons and full power. The comparisons include native productivity where indicated. They measure direct ingredients. Shipping, heating, mining, research bonuses and by-product recovery depend on the factory.
+Reference profile · Factorio 2.1.28, Razi Protocol 3.8.3, Expansion 0.1.14, Exotic Space Industries Razi 1.1.12. Figures assume normal quality, standard cost, no modules or beacons and full power. The comparisons include native productivity where indicated. They measure direct ingredients. Shipping, heating, mining, research bonuses and by-product recovery depend on the factory.
 
 ## Planning the route
 
@@ -69,7 +69,7 @@ Resonance owns this change because it already balances the EI recipes and depend
 | Crush, enrich, wash, smelt | 100 | 150 |
 | Crush, enrich, wash, arc melt, cast | 100 | 200 |
 
-These are long-run averages for either metal, excluding modules, by-products and ore returns. Crushing yields an average of 1.5 crushed ore per raw ore. Enrichment converts nine to six, then the washer converts enriched ore one to one. Direct smelting takes 9.6 seconds for three plates at crafting speed 1, preserving 3.2 seconds per plate. Crushing and enrichment retain productivity bonuses. The two ore washing recipes, enriched washing, direct smelting of purified ore, arc melting and casting have a productivity cap of zero.
+These are long-run averages for either metal, excluding modules, by-products and ore returns. Crushing yields an average of 1.5 crushed ore per raw ore. Enrichment converts nine to six, then the washer converts enriched ore one to one. Direct smelting takes 9.6 seconds for three plates at crafting speed 1, preserving 3.2 seconds per plate. Crushing and enrichment retain productivity bonuses. The two ore washing recipes, enriched washing, direct smelting of purified ore, arc melting and 248k casting have a productivity cap of zero.
 
 Both washes turn 10 raw ore into 5 purified ore. Fast washing uses 50 water in one second. Water-saving washing uses 10 water in two seconds. Both discharge industrial dirty water into the same network as K2 enrichment. Acid purification still produces a separate metal-rich solution. Each purified ore yields 20 units of arc melt. Casting uses 10 per plate. Remelted plates and scrap feed the same line. Iron also feeds steelmaking.
 
@@ -81,13 +81,27 @@ At crafting speed 1, one fast washer or two water-saving washers produce five pu
 
 In a full crushing and enrichment line, the crusher returns 5 ore per 100 on average. Enrichment produces 416⅔ units of industrial dirty water. Washing the enriched ore adds another 500. With same-metal filters, every 100 water returns an average of 0.1 ore. Sending only the enrichment stream to the filters yields 211.45 plates per 100 fresh ore on average. Filtering both streams for the same ore and recirculating it yields **212.58** (`200 / (1 − 0.05 − 1/240 − 0.005)`). This assumes a steady supply of acid and water, no modules and no other input streams.
 
-The later Space Age foundry retains a reason to ship calcite. On the reference profile, 40 enriched ore and one calcite yield 600 molten metal before productivity. With the foundry's built-in 50% bonus at both steps, standard casting gives 135 plates per 40 enriched ore over time. The arc route gives 80 without calcite. This comparison uses the separate Space Age melt, which cannot feed the arc casters.
+After unlocking the foundry, 40 enriched iron or copper ore give three options. Washing and arc melting produce 800 units. A 248k caster makes 80 plates from this or a standard foundry at +50% averages 120. Smelting those 40 enriched ore in a foundry with one calcite gives 600 × 1.5 = 900 units, enough for 135 plates with the second foundry bonus. This keeps a 12.5% advantage for calcite over the hybrid route.
+
+Standard and pickled iron and copper casting, including cable, sticks and gears, allow up to +100% total productivity. The caster and arc furnace have no bonus. One plate returns 3 units of melt. At the cap, the best pickling recipe returns 4 plates per 15 units plus hydrogen chloride. The loop returns at most 3 × 4 / 15 = 0.8 plates. Ordinary casting returns at most 0.6. Recovering one plate from four gears or a single part from four cables or sticks yields less.
+
+An ordinary gear costs 5 molten iron. Pickling now takes 3.75 molten iron and 5 hydrogen chloride per gear, saving 25% of the metal.
+
+| Metal per 100 raw ore | Full arc line with caster | Same arc line with +50% foundry | Native calcite line with two +50% bonuses |
+| --- | ---: | ---: | ---: |
+| Iron or copper | 200 | 300 | 337.5 |
+| Gold | 200 | 300 | 225 |
+| Tin | 180 | 270 | 337.5 |
+| Platinum | 45 | 67.5 | 56.25 |
+| Molybdenum | 120 | 180 | 225 |
+
+The table uses standard casting without pickling. Gold and platinum benefit from the extra processing. Native gold and tin start from crushed ore, iron and copper start from enriched ore and the other two use raw ore. The molybdenum washer also consumes calcite. Each alternative retains its existing unlock.
 
 ## Material accounting
 
-- Lead has an important tradeoff in the parent Expansion mod. Per 100 ore, smelting crushed lead averages 125 lead plates. Enrichment, purification and arc casting average 83.3 lead plates plus 27.8 extra copper ore from enrichment. Both alternatives also receive the same initial crushing by-products. If lead is the constraint, use the short route. Resonance leaves this parent recipe unchanged.
+- Expansion 0.1.14 recovers nine purified ore per ten enriched lead or tin. Full processing gives 125 lead plates plus 27.8 extra copper ore, or 180 tin plates per 100 raw ore. Titanium yields one plate per purified ore for an average of 50 on the short route or 100 on the full route.
 - 75 neodymium chunks smelt into 25 ingots. Crushing yields 25 powder. With 15 hydrofluoric acid, purification yields 15 purified powder and 5 solution. Arc melting yields 300 molten neodymium. Casting with 30 crushed coal yields 30 ingots. The previous route yielded 10.
-- Two mechanical parts return 8 molten metal, below the 10 required to recast a plate. Productivity is capped on both directions, including the metalworks variants.
+- Two iron or copper parts return 2 units of melt. Two steel parts still return 8 units of steel. Parts fabrication and remelting do not receive productivity bonuses.
 - The recycler refunds one quarter of solid inputs per product for purified neodymium powder, steel blend and stabilizers. A stabilizer now returns plasma cubes and EU circuits. High-tech parts still require a protected exotic assembler.
 
 ## Manual playtest checklist
@@ -116,15 +130,15 @@ The later Space Age foundry retains a reason to ship calcite. On the reference p
 
 ## Коротко для гравця
 
-Для кожного металу є одна очищена руда, один дуговий розплав і один рецепт лиття плит. Швидке промивання дає вдвічі більшу пропускну здатність, а ощадне витрачає вп’ятеро менше води на партію. Стоки обох способів сумісні зі стоками збагачення. Кислотний розчин металів потребує окремої труби.
+Для кожного металу є одна очищена руда, спільний розплав і вибір між литтям у 248k та Space Age. Швидке промивання дає вдвічі більшу пропускну здатність, а ощадне витрачає вп’ятеро менше води на партію. Стоки обох способів сумісні зі стоками збагачення. Кислотний розчин металів потребує окремої труби.
 
-Зі 100 руди без модулів і повернення побічних продуктів ви отримаєте 50 плит у звичайній печі, 75 після промивання або 100 після промивання й дугової плавки з литтям. Якщо перед промиванням подрібнити та збагатити руду, у середньому вийде 150 плит у печі або 200 у ливарні.
+Зі 100 руди без модулів і повернення побічних продуктів ви отримаєте 50 плит у звичайній печі, 75 після промивання або 100 після промивання й дугової плавки з литтям. Якщо перед промиванням подрібнити та збагатити руду, у середньому вийде 150 плит у печі або 200 у ливарні 248k. За стандартного лиття в Space Age із вбудованими +50% вийде в середньому 300 плит. Заміна промивання й дугової плавки на плавку збагаченої руди з кальцитом піднімає результат до 337,5.
 
 Для 10 плит за секунду без модулів поставте один очисник зі швидким промиванням або два з ощадним, одну дугову піч і дві ливарні. Витрата становитиме 10 одиниць звичайної руди за секунду. Якщо подрібнювати та збагачувати руду, фільтрувати стоки збагачення й промивання на той самий метал і повертати всю отриману руду в дробарку, зі 100 одиниць свіжої руди в середньому вийде 212,58 плити. [Аудит сумісності рідин](FLUIDS.md).
 
 На старті поставте окремі дробарки K2 для заліза й карбонізованого вугілля. Із 20 залізних плит і 4 одиниць карбонізованого вугілля отримаєте 10 сталевих плит. Повна переробка 75 шматків неодиму дає 30 зливків, звичайна плавка дає 25.
 
-Якщо бракує свинцю, плавте подрібнену руду напряму. Зі 100 руди в середньому виходить 125 свинцевих плит. Якщо потрібна також мідь, довгий шлях через збагачення, очищення й лиття дає приблизно 83 свинцеві плити та додаткові 28 одиниць мідної руди. Спільні побічні продукти дроблення в обох випадках однакові.
+У базовому Expansion 0.1.14 повна лінія зі 100 свинцевої руди дає в середньому 125 свинцевих плит і додаткові 27,8 одиниці мідної руди. Для олова вихід піднято до 180 плит, для титану знижено до 100. Можна й надалі плавити подрібнений свинець напряму заради тих самих 125 плит.
 
 Станцію корпусування варто ставити там, де постачання обмежене конкретним матеріалом. Порівняно з електромагнітним заводом без модулів вона економить 2 одиниці рідкісних металів на 12 процесорів або 2 гольмієві плити на 30 надпровідників. За це доведеться налагодити виробництво напівпровідників або підвозити протоколи випробувань і нанотрубки. Якщо стандартна лінія вже працює з потужними модулями продуктивності, перевірте витрати перед перебудовою.
 

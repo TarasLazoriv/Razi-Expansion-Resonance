@@ -4,17 +4,17 @@
 
 A Factorio 2.1 add-on for Razi Protocol and Razi Protocol - Expansion. Build a semiconductor line on Nauvis, recover alien technology on Gaia and turn resonance data into reference matrices for quantum research and Convergence.
 
-**0.1.0 is a playtest build.** It changes existing recipes and research requirements. Keep a separate save from before enabling it. The first installation can invalidate queued research before Lua migration code runs. Finish any affected research first if you need to preserve that progress.
+**0.1.1 is a playtest build.** It changes existing recipes and research requirements. Keep a separate save from before enabling it. The first installation can invalidate queued research before Lua migration code runs. Finish any affected research first if you need to preserve that progress.
 
-**Before replacing an earlier build**, stop feeding the 248k iron and copper arc furnaces. Let the casters finish their batches and move surplus melt into tanks. The upgrade test preserved stored metal in tanks and connected pipes, but a caster's 100-unit internal copper buffer read zero after the recipe changed. Check circuit signals and divide old 248k melt thresholds by ten.
+**Before upgrading**, drain the old arc furnace and caster buffers for tin, gold, molybdenum and platinum. Also drain iron and copper on a first install. Store excess in tanks. The volume of 100-unit arc fluids is divided by ten during conversion. Existing 0.1.0 iron and copper and all native foundry stocks keep their volume. [Migration checklist in Ukrainian](FLUIDS.md#оновлення-збереження).
 
 [Українською](#українською) · [Development and verification](#development-and-verification)
 
 ## Requirements
 
-Use the complete Razi Protocol profile with Space Age. The reference setup includes Razi Protocol 3.8.3, Razi Protocol - Expansion 0.1.13 (internal name `razi-protocol-balance`), Exotic Space Industries: Razi Protocol 1.1.11 or later, Krastorio 2, K2 Spaced Out, 248k Redux, Lignumis and Muluna. See [info.json](info.json) for the exact dependencies. The separate Ukrainian translation pack is optional.
+Use the complete Razi Protocol profile with Space Age. The reference setup includes Razi Protocol 3.8.3, Razi Protocol - Expansion 0.1.14 (internal name `razi-protocol-balance`), Exotic Space Industries: Razi Protocol 1.1.11 or later, Krastorio 2, K2 Spaced Out, 248k Redux, Lignumis and Muluna. See [info.json](info.json) for the exact dependencies. The separate Ukrainian translation pack is optional.
 
-Install the built `razi-expansion-resonance_0.1.0.zip` alongside these mods. Enable Resonance in the mod manager, restart Factorio and load a copy of your save. GitHub's source archive includes development files and has a different directory structure.
+Install the built `razi-expansion-resonance_0.1.1.zip` alongside these mods. Enable Resonance in the mod manager, restart Factorio and load a copy of your save. GitHub's source archive includes development files and has a different directory structure.
 
 ## A route through the expansion
 
@@ -30,7 +30,7 @@ Open the matrix button at the top of the screen for supply estimates, the Gaia c
 - Start steel blending before your first rocket. Feed iron plates and carbonized coal into separate Krastorio crushers. Mix 40 iron powder with 8 crushed carbonized coal, then smelt the blend for 10 steel plates. The Muluna steam crusher remains an option later.
 - The packaging station makes processors, insulated wire, energy control units and superconductors. The resonance bench also makes supermagnets on Vesta and energy injector pylons. Send matrices from Gaia and keep an extra sample for the synthesizer.
 - Gaia is required for a new victory. Nexus and construction of a black hole remain optional. Razi retains control of its original shipments and victory logic.
-- EI and Expansion share one purified ore, one arc melt and one casting recipe per metal for iron and copper. Route ordinary wastewater from both washers and K2 enrichment into one pipe. Keep the metal-rich acid solution and Space Age melts separate. Per 100 ore, expect 50 plates from straight smelting, 75 after washing, 100 after washing and casting, or an average of 200 after crushing, enrichment, washing and casting. These figures exclude modules and recovered by-products.
+- Arc furnaces, 248k casters and Space Age foundries now share a melt for each of iron, copper, tin, gold, platinum and molybdenum. For 100 raw iron or copper ore, crushing, enriching, washing and arc melting give enough liquid for 200 plates in 248k casters or 300 in standard foundries at +50%. Using calcite and foundries for both melting and casting gives 337.5 on average. These comparisons exclude modules and recovered ore. Keep industrial wastewater separate from metal-rich acid solution.
 - Existing machines keep their prototypes and old science stock stays in storage. For new factories, see [where the equipment moved](BALANCE.md#one-machine-per-job). The optional **Razi Expansion - Resonance** preset in Milestones tracks 27 production and research goals. It leaves the current preset alone.
 
 See the [balance notes and playtest checklist](BALANCE.md) for the production targets, material tradeoffs and remaining manual tests.
@@ -41,9 +41,9 @@ See the [balance notes and playtest checklist](BALANCE.md) for the production ta
 
 Перед встановленням завершіть поточне дослідження, якщо його умови змінюються, і зробіть резервну копію збереження. Factorio може очистити чергу несумісних досліджень до запуску міграції. Перевірте виробництво сталі, заліза, міді, свинцю й золота. Вихід за деякими рецептами зменшився.
 
-**Перед оновленням** зупиніть подачу сировини в дугові печі 248k, дайте ливарням завершити лиття та відведіть надлишок розплаву в резервуари. У тесті перехід зберіг рідину в резервуарах і трубах, але спорожнив внутрішній буфер мідної ливарні. Перевірте сигнали й пороги керування насосами.
+**Перед оновленням** збережіть копію карти. Зупиніть подачу сировини на дугову плавку олова, золота, молібдену й платини. Під час першого встановлення так само підготуйте залізо та мідь. Дайте ливарням завершити лиття, відведіть решту розплаву в резервуари й перевірте пороги насосів.
 
-**Залізо й мідь.** З кожної очищеної руди виходить 20 одиниць дугового розплаву. На плиту потрібно 10. Змішуйте стоки звичайного промивання та збагачення в одній трубі. Кислотний розчин металів і розплави Space Age тримайте окремо. [Що об’єднано, які є ризики та як оновити старі лінії](FLUIDS.md).
+**Спільні розплави.** Кожен із шести металів можна подавати з дугової печі просто в ливарню Space Age. Зі 100 одиниць залізної або мідної руди після подрібнення, збагачення, промивання й дугової плавки виходить 200 плит у ливарні 248k або в середньому 300 у ливарні Space Age. Стоки промивання та збагачення можна змішувати. Для кислотного розчину потрібна окрема труба. [Вихід металів і перехід зі старих версій](FLUIDS.md).
 
 1. Відкрийте довідник кнопкою з матрицею. Він покаже залишок чотирьох видів наукових пакетів.
 2. До першого рейсу на Гею підготуйте тепло, захист від блискавок, бурову рідину, пару, кислу воду та комплект ремонту. Знайдіть і відремонтуйте зламаний термінал або відкрийте його рецепт за 100 знань і збудуйте власний. Біокамера коштує ще 100 знань.
@@ -60,16 +60,17 @@ Use Python 3.10+ for the standard-library packaging and test scripts.
 
 ```powershell
 python tools/build.py
-python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.0.zip
-python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.0.zip --fresh --no-uk --seed 739153 --production
-python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.0.zip --legacy-ore --no-uk --production
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.1.zip --expansion ../razi-protocol-balance_0.1.14.zip
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.1.zip --expansion ../razi-protocol-balance_0.1.14.zip --fresh --no-uk --seed 739153 --production
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.1.zip --expansion ../razi-protocol-balance_0.1.14.zip --legacy-ore --no-uk --production
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.1.zip --expansion ../razi-protocol-balance_0.1.14.zip --legacy-ore --previous-zip ../razi-expansion-resonance_0.1.0.zip --production
 ```
 
 The Windows smoke test copies enabled mod ZIPs, settings, the executable and the newest save into a temporary directory. Use `--profile` and `--save` to select paths, or `--fresh` to generate a new map. Test Lua is loaded through a separate helper mod and is excluded from the distribution. The checks target the reference profile and can require adjustment after upstream releases. A short simulation cannot validate an entire campaign.
 
 Use `--legacy-ore` to create a pre-Resonance save with ore, quality stacks, filters, connected pipes, stored melt, wastewater, acid solution and barrels. The test reloads it with Resonance and checks quantities. To test an update from the earlier 0.1.0 playtest, supply its archive via `--previous-zip` alongside `--legacy-ore` and the current `--zip`.
 
-Use `--production` for 11,010 ticks of powered machine tests. The helper provides ingredients and power, enables the recipes in the disposable world and copies planetary properties. It checks all 67 transferred jobs for assignment and 63 machine/recipe combinations for output, including both metals and legacy equipment. These checks isolate crafting and furnace selection. They do not simulate a supply network or planetary hazards.
+Use `--production` for 11,010 ticks of powered machine tests. The helper provides ingredients and power, enables the recipes in the disposable world and copies planetary properties. It checks all 67 transferred jobs for assignment and 92 machine/recipe combinations for output, including six shared melts and legacy equipment. For 14 foundry recipes it supplies two batches of ingredients and requires output for three to verify the built-in +50% productivity. These checks isolate crafting and furnace selection. They do not simulate a supply network or planetary hazards.
 
 The four recipe categories and new prototypes are registered in `data.lua`. The final-fixes pass reconciles balance, machine categories, research and retired recipes after the parent mods. Shared unlock and archive definitions also drive force migrations. The guide reads research on demand without scanning the factory every tick.
 

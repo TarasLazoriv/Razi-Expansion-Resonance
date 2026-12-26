@@ -11,8 +11,8 @@ local function redirect(row)
     for _, k in ipairs{"amount","amount_min","amount_max","ignored_by_stats","ignored_by_productivity"} do
       if row[k] then row[k] = row[k] / 10 end
     end
-  elseif mapping.water[row.name] then
-    row.name = mapping.water[row.name]
+  elseif mapping.water[row.name] or mapping.equal[row.name] then
+    row.name = mapping.water[row.name] or mapping.equal[row.name]
   end
 end
 
@@ -24,7 +24,7 @@ local function transfer(id, category)
 end
 
 local function apply()
-  for _, group in ipairs{mapping.melts,mapping.water} do
+  for _, group in ipairs{mapping.melts,mapping.equal,mapping.water} do
     for old, new in pairs(group) do
       assert(raw.fluid[new], "Missing common fluid "..new)
       local old_fluid = raw.fluid[old]
@@ -42,21 +42,21 @@ local function apply()
       end
     end
     local main = r.main_product
-    if mapping.melts[main] or mapping.water[main] then
-      r.main_product = mapping.melts[main] or mapping.water[main]
+    if mapping.melts[main] or mapping.water[main] or mapping.equal[main] then
+      r.main_product = mapping.melts[main] or mapping.water[main] or mapping.equal[main]
     end
   end
   -- The excavator is a fixed, hidden job with a hard-coded outlet,
   -- including machines copied by other mods before final fixes.
   for _, machine in pairs(raw["assembling-machine"]) do
     for _, box in ipairs(machine.fluid_boxes or {}) do
-      if mapping.water[box.filter] then box.filter = mapping.water[box.filter] end
+      box.filter = mapping.water[box.filter] or mapping.melts[box.filter] or mapping.equal[box.filter] or box.filter
     end
   end
   for _, m in ipairs{"iron","copper"} do
     transfer("el_arc_pure_"..m, "ei-arc-furnace")
     transfer("el_cast_pure_"..m, "ei-casting")
-    local melt = raw.fluid["ei-molten-"..m]
+    local melt = raw.fluid["molten-"..m]
     melt.localised_name = {"fluid-name."..melt.name}
     melt.localised_description = {"fluid-description."..melt.name}
     raw.recipe["el_purify_"..m].main_product = "el_pure_"..m

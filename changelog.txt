@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.1
+Date: 2026-12-26
+  Features:
+    - Use a shared melt for each of iron, copper, gold, tin, platinum and molybdenum in arc furnaces, casters and Space Age foundries.
+    - Convert legacy arc fluid networks to 10 units per plate. Existing EI iron and copper stocks retain their volume.
+  Balancing:
+    - Limit remelting and casting returns to prevent metal multiplication through plates and components.
+    - Pickling a gear now saves 25% of the iron compared with standard casting.
+    - Require Expansion 0.1.14 for improved lead and tin recovery and adjusted titanium yields.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.0
 Date: 2026-12-26
   Features:

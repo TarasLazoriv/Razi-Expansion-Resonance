@@ -1,0 +1,14 @@
+{
+  "fluid": [
+    ["ei-molten-iron", "molten-iron"],
+    ["ei-molten-copper", "molten-copper"]
+  ],
+  "recipe": [
+    ["ei-molten-iron-flaring", "molten-iron-flaring"],
+    ["ei-molten-iron-outlet", "molten-iron-outlet"],
+    ["maraxsis-fluid-void-ei-molten-iron", "maraxsis-fluid-void-molten-iron"],
+    ["ei-molten-copper-flaring", "molten-copper-flaring"],
+    ["ei-molten-copper-outlet", "molten-copper-outlet"],
+    ["maraxsis-fluid-void-ei-molten-copper", "maraxsis-fluid-void-molten-copper"]
+  ]
+}

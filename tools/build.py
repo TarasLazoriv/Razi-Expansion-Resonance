@@ -51,7 +51,12 @@ def check():
     # must be scaled by the one-time Lua migration, never by both passes.
     assert fluids['fluid'] == [['ei-dirty-water','kr-dirty-water'],['el_dirty_water','kr-dirty-water']]
     assert fluids['item'] == [['el_dirty_water-barrel','kr-dirty-water-barrel']]
-    assert (ROOT/'migrations/0.1.0-arc-volumes.lua').is_file()
+    assert (ROOT/'migrations/0.1.1-arc-volumes.lua').is_file()
+    foundry = json.loads((ROOT/'migrations/0.1.1-foundry.json').read_bytes())
+    assert foundry['fluid'] == [['ei-molten-'+m, 'molten-'+m] for m in ('iron','copper')]
+    assert len(dict(foundry['recipe'])) == len(foundry['recipe']) == 6
+    for old, new in foundry['recipe']:
+        assert old in dict(fluids['recipe']).values() and new == old.replace('ei-molten-', 'molten-')
     old_recipes = dict(fluids['recipe'])
     assert len(old_recipes) == len(fluids['recipe']) == 23
     assert not set(old_recipes).intersection(old_recipes.values())
@@ -69,9 +74,9 @@ def check():
                 assert section+barrel in entries
         for key, value in entries.items():
             assert tokens(value) == tokens(source[key]), (lang,key)
-            assert not re.search(r'\[fluid=(?:el_arc_pure_(?:iron|copper)|ei-dirty-water|el_dirty_water)\]', value), (lang,key)
+            assert not re.search(r'\[fluid=(?:el_arc_pure_(?:iron|copper)|ei-molten-(?:iron|copper)|ei-dirty-water|el_dirty_water)\]', value), (lang,key)
     for kind, ids in {'recipe':recipes|pack_ids|ore_recipes,'technology':newtech,'entity':machines,
-                      'fluid':{'ei-molten-iron','ei-molten-copper','kr-dirty-water','fi_dirty_water'},
+                      'fluid':{'molten-iron','molten-copper','kr-dirty-water','fi_dirty_water'},
                       'item':items|pack_ids|set(ores.values()),'mod':{name}}.items():
         for id in ids:
             for attr in ('name','description'):

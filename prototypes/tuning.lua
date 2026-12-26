@@ -55,7 +55,17 @@ local function metallurgy()
     -- 100 ore yields 50 plain, 75 washed, or 100 arc-cast plates.
     balance("ei-" .. metal .. "-ingot-pure-smelting", 9.6, {[pure] = 2}, {[metal .. "-plate"] = 3})
     balance(molten .. "-pure-ore", 0.25, {[pure] = 1}, {[molten] = 20})
-    protect(molten .. "-plate")
+    -- A plate must return less than a plate even with pickling and +100%.
+    local remelt = balance(molten .. "-plate", nil, {[metal.."-plate"] = 1}, {[molten] = 3})
+    local p = remelt.results[1]
+    p.ignored_by_stats, p.ignored_by_productivity = p.amount, p.amount
+    for _, prefix in ipairs{"casting-", "casting-pickled-"} do
+      local suffixes = metal == "iron" and {"","-gear-wheel","-stick"} or {"","-cable"}
+      for _, suffix in ipairs(suffixes) do
+        local cast = data.raw.recipe[prefix..metal..suffix]
+        cast.maximum_productivity = math.min(cast.maximum_productivity or 1, 1)
+      end
+    end
     -- Either washer feeds either arc furnace recipe. Keep upstream
     -- crushing/enrichment bonuses, then make the yield source-independent.
     for _, name in ipairs{"el_purify_"..metal, "fi_purify_"..metal,
@@ -63,6 +73,18 @@ local function metallurgy()
                           "ei-"..metal.."-extraction", "el_arc_pure_"..metal, "el_cast_pure_"..metal} do
       protect(name)
     end
+  end
+
+  -- Razi halves the ordinary gear cost to 5 but leaves pickling at 7.5.
+  -- Match the 25% saving on cable and plates, keeping the HCl cost.
+  amounts(data.raw.recipe["casting-pickled-iron-gear-wheel"], "ingredients",
+    {["molten-iron"] = 3.75, ["kr-hydrogen-chloride"] = 5})
+
+  -- Allow the downstream foundry bonus once. Neither the arc furnace
+  -- nor the fast 248k caster can multiply the same metal a second time.
+  for _, metal in ipairs{"gold","tin","molybdenum","platinum"} do
+    protect("razi-arc-purified-"..metal)
+    protect("razi-cast-"..metal)
   end
 
   for _, metal in ipairs({"gold", "lead"}) do
@@ -100,13 +122,13 @@ local function metallurgy()
     {["ei-molten-iron"] = 40, ["kr-oxygen"] = 40, coal = 2}, {["ei-molten-steel"] = 30})
 
   for _, metal in ipairs({"iron", "copper", "steel"}) do
-    -- A plate makes two parts. A machine with innate +50% could turn
-    -- those into three parts, 12 fluid and finally 1.2 plates.
+    -- Two parts must return less metal than remelting the original plate.
+    -- Steel still has its own non-productive casting loop.
     protect("ei-" .. metal .. "-mechanical-parts")
     protect("ei-" .. metal .. "-mechanical-parts-metalworks")
     local molten = "ei-molten-" .. metal
     balance(molten .. "-mechanical-parts", nil,
-      {["ei-" .. metal .. "-mechanical-parts"] = 1}, {[molten] = 4})
+      {["ei-" .. metal .. "-mechanical-parts"] = 1}, {[molten] = metal=="steel" and 4 or 1})
   end
   balance("ei-iron-stick-to-iron-parts", nil, {["iron-stick"] = 4}, {["ei-iron-mechanical-parts"] = 1})
   balance("ei-gear-to-plates", nil, {["iron-gear-wheel"] = 4}, {["iron-plate"] = 1})

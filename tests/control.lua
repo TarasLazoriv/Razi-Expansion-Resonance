@@ -269,6 +269,17 @@ script.on_event(defines.events.on_tick, function()
     table.insert(tests.el_arc_furnace,"ei-molten-"..m.."-mechanical-parts")
     table.insert(tests.el_caster,"el_cast_pure_"..m)
   end
+  tests.foundry = {"casting-iron","casting-copper","casting-pickled-iron","casting-pickled-copper",
+    "casting-iron-gear-wheel","casting-iron-stick","casting-copper-cable",
+    "casting-pickled-iron-gear-wheel","casting-pickled-iron-stick","casting-pickled-copper-cable",
+    "casting-tin","casting-gold","casting-molybdenum","platin-plate"}
+  for _, m in ipairs{"tin","lead","titanium","gold","molybdenum","platinum"} do
+    table.insert(tests.el_arc_furnace,"razi-arc-purified-"..m)
+    table.insert(tests.el_caster,"razi-cast-"..m)
+  end
+  for _, m in ipairs{"tin","lead","titanium"} do
+    table.insert(tests.el_purifier,"razi-purify-enriched-"..m)
+  end
   local bound = 0
   for machine, recipes in pairs(tests) do
     for _, recipe in ipairs(recipes) do
@@ -282,7 +293,7 @@ script.on_event(defines.events.on_tick, function()
               recipe .. " incompatible with " .. trial.name .. "/" .. key)
       end
       r.enabled = true
-      local pos = {-35 + 10*(bound % 8), -35 + 10*math.floor(bound/8)}
+      local pos = {-45 + 10*(bound % 10), -45 + 10*math.floor(bound/10)}
       local entity = trial.create_entity{name=machine,position=pos,force=f}
       if entity then
         if entity.type~="furnace" then
@@ -290,21 +301,26 @@ script.on_event(defines.events.on_tick, function()
           local result = entity.get_recipe()
           check(result and result.name==recipe, "assignment failed " .. machine .. "/" .. recipe)
         end
+        -- Two ordinary crafts in the foundry must deliver three batches,
+        -- including the +50% innate bonus, with no modules supplied.
+        local batches = machine=="foundry" and 2 or 1
         for _, i in pairs(r.ingredients) do
+          local required = i.amount*batches
           local inserted
           if i.type=="fluid" then
-            inserted=entity.insert_fluid{name=i.name, amount=i.amount, temperature=prototypes.fluid[i.name].default_temperature}
+            inserted=entity.insert_fluid{name=i.name, amount=required, temperature=prototypes.fluid[i.name].default_temperature}
           else
-            inserted=entity.insert{name=i.name,count=i.amount}
+            inserted=entity.insert{name=i.name,count=required}
           end
-          check(inserted>=i.amount-0.001, recipe .. " did not accept " .. i.name .. " (".. inserted .. "/" .. i.amount .. ")")
+          check(inserted>=required-0.001, recipe .. " did not accept " .. i.name .. " (".. inserted .. "/" .. required .. ")")
         end
         local p = r.products[1]
         -- Both washers list wastewater first. Check the actual solid instead.
         for _, product in pairs(r.products) do
-          if product.name=="el_pure_iron" or product.name=="el_pure_copper" then p=product end
+          if product.name=="el_pure_iron" or product.name=="el_pure_copper" or product.name:find("^razi%-purified%-") then p=product end
         end
-        table.insert(storage.jobs, {machine=entity,id=recipe,product=p.name,amount=p.amount,fluid=p.type=="fluid"})
+        local expected_amount = p.amount * (machine=="foundry" and 3 or 1)
+        table.insert(storage.jobs, {machine=entity,id=recipe,product=p.name,amount=expected_amount,fluid=p.type=="fluid"})
         entity.energy = 1e9
         bound=bound+1
       else
@@ -313,7 +329,7 @@ script.on_event(defines.events.on_tick, function()
     end
   end
   report.machine_assignments = bound
-  check(bound==63,"incomplete machine checks")
+  check(bound==92,"incomplete machine checks")
   report.nauvis = {}
   for _, n in ipairs{"ei-deep-drill","ei-crystal-accumulator","ei-farstation"} do
     report.nauvis[n] = game.surfaces.nauvis.count_entities_filtered{name=n,force=f}
