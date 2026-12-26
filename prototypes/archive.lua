@@ -20,10 +20,10 @@ end
 local revised = {
   ["ei-matter-stabilizer"]="ei-matter-stabilizer",
   ["ei-steel-blend"]="ei-steel-blend",
-  ["ei-pure-crushed-neodym"]="ei-pure-crushed-neodym",
-  ["ei-pure-iron"]="ei-iron-chunk-purifier",
-  ["ei-pure-copper"]="ei-copper-chunk-purifier"
+  ["ei-pure-crushed-neodym"]="ei-pure-crushed-neodym"
 }
+local common_ores = {}
+for _, item in pairs(archive.ores) do common_ores[item] = true end
 
 local function fix_recycling(recipe, item)
   if revised[item] then
@@ -48,8 +48,15 @@ local function fix_recycling(recipe, item)
     recipe.allow_productivity, recipe.maximum_productivity = false, 0
     return
   end
-  if archive.proofs[item] then
+  -- A mixed stack may come from stone, morphium or enriched ore.
+  -- Refunding raw ore would feed productivity back into crushing.
+  if archive.proofs[item] or common_ores[item] then
     -- Use the recycler's normal self-return format and accounting.
+    if common_ores[item] then
+      for _, input in ipairs(recipe.ingredients) do
+        if input.name == item then input.ignored_by_stats = 1 end
+      end
+    end
     recipe.results = {{
       type = "item", name = item, amount = 1,
       independent_probability = 0.25, ignored_by_stats = 1
@@ -57,7 +64,7 @@ local function fix_recycling(recipe, item)
     recipe.main_product = nil
     recipe.allow_productivity = false
     recipe.maximum_productivity = 0
-    recipe.allow_quality = false
+    if archive.proofs[item] then recipe.allow_quality = false end
     return
   end
   local results = recipe.results or {}

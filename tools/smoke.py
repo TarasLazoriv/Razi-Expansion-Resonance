@@ -12,6 +12,7 @@ repo = Path(__file__).resolve().parents[1]
 info = json.loads((repo / "info.json").read_bytes())
 name, version = info["name"], info["version"]
 probe = "rxr-runtime-tests"
+fixture = "rxr-ore-fixture"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--game", required=True, type=Path, help="Factorio install directory")
 parser.add_argument("--profile", type=Path, default=Path(os.environ.get("APPDATA", "."))/"Factorio")
@@ -19,9 +20,15 @@ parser.add_argument("--save", type=Path, help="Save ZIP to copy, defaults to new
 parser.add_argument("--no-uk", action="store_true", help="Disable razi-protocol-uk in the isolated copy")
 parser.add_argument("--zip", type=Path, help="Test the packaged ZIP instead of source")
 parser.add_argument("--fresh", action="store_true", help="Create a new map in the temporary profile first")
+parser.add_argument("--legacy-ore", action="store_true", help="Seed a pre-Resonance map with both sets of ore and inserter filters")
+parser.add_argument("--previous-zip", type=Path, help="Use an earlier 0.1.0 ZIP for the --legacy-ore setup")
 parser.add_argument("--production", action="store_true", help="Simulate full batches, including the 180-second recovery recipe")
 parser.add_argument("--seed", default="482967", type=int, help="Map seed for --fresh")
 args = parser.parse_args()
+if args.legacy_ore and (args.save or args.fresh):
+    parser.error("--legacy-ore creates its own test save")
+if args.previous_zip and not (args.legacy_ore and args.zip):
+    parser.error("--previous-zip needs --legacy-ore and --zip")
 
 
 def test(root):
@@ -37,7 +44,7 @@ def test(root):
     cfg.write_text("[path]\nread-data="+(args.game/"data").resolve().as_posix()+"\nwrite-data="+wd.as_posix()+
                    "\n[general]\nlocale="+("en" if args.no_uk else "uk")+"\n", encoding="utf-8")
     state = json.loads((source/"mod-list.json").read_bytes())
-    state["mods"] = [m for m in state["mods"] if m["name"] not in (name, probe)]
+    state["mods"] = [m for m in state["mods"] if m["name"] not in (name, probe, fixture)]
     for m in state["mods"]:
         if m["name"] == "razi-protocol-ru" or args.no_uk and m["name"] == "razi-protocol-uk":
             m["enabled"] = False
@@ -49,7 +56,7 @@ def test(root):
     if (source/"mod-settings.dat").is_file():
         shutil.copyfile(source/"mod-settings.dat", mods/"mod-settings.dat")
     if args.zip:
-        shutil.copyfile(args.zip, mods/f"{name}_{version}.zip")
+        shutil.copyfile(args.previous_zip or args.zip, mods/f"{name}_{version}.zip")
     else:
         addon = mods/f"{name}_{version}"
         addon.mkdir()
@@ -62,9 +69,17 @@ def test(root):
     helper.mkdir()
     (helper/"info.json").write_text(json.dumps(dict(name=probe, version="0.0.1", author="Test", title="RXR checks",
                                                  factorio_version="2.1", dependencies=[name])))
-    for f in (repo/"tests").glob("*.lua"):
-        shutil.copyfile(f, helper/f.name)
-    state["mods"].extend(dict(name=n, enabled=True) for n in (name, probe))
+    for file in ("control.lua", "data-final-fixes.lua"):
+        shutil.copyfile(repo/"tests"/file, helper/file)
+    if args.legacy_ore:
+        setup = mods/(fixture+"_0.0.1")
+        setup.mkdir()
+        (setup/"info.json").write_text(json.dumps(dict(name=fixture, version="0.0.1", author="Test", title="Ore fixture",
+            factorio_version="2.1", dependencies=["razi-protocol-balance", "exotic-space-industries-razi"])))
+        shutil.copyfile(repo/"tests"/"ore-fixture.lua", setup/"control.lua")
+        state["mods"].append(dict(name=fixture, enabled=True))
+    state["mods"].append(dict(name=name, enabled=not args.legacy_ore or bool(args.previous_zip)))
+    state["mods"].append(dict(name=probe, enabled=not args.legacy_ore))
     (mods/"mod-list.json").write_text(json.dumps(state))
     command = [binary/"factorio.exe", "--config", cfg, "--mod-directory", mods]
     def run(argv):
@@ -81,9 +96,16 @@ def test(root):
         return log
 
     save = root/"test-save.zip"
-    if args.fresh:
+    if args.fresh or args.legacy_ore:
         print("Creating a new isolated map", flush=True)
         run(["--create", save, "--map-gen-seed", str(args.seed)])
+        if args.legacy_ore:
+            if args.previous_zip:
+                shutil.copyfile(args.zip, mods/f"{name}_{version}.zip")
+            for m in state["mods"]:
+                if m["name"] in (name, probe):
+                    m["enabled"] = True
+            (mods/"mod-list.json").write_text(json.dumps(state))
     else:
         shutil.copyfile(args.save or max((args.profile/"saves").glob("*.zip"), key=lambda f: f.stat().st_mtime), save)
     print("Testing copied profile and map", flush=True)
@@ -96,7 +118,9 @@ def test(root):
     print(json.dumps(result, indent=2))
     if result["failures"]:
         raise SystemExit(1)
-    if args.production and result.get("production_cycles") != 38:
+    if args.legacy_ore and not result.get("ore_migration"):
+        raise RuntimeError("Missing ore migration check")
+    if args.production and result.get("production_cycles") != 52:
         raise RuntimeError("Incomplete manufacturing simulation")
 
 

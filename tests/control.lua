@@ -11,8 +11,8 @@ local migration = require("__razi-expansion-resonance__.scripts.migration")
 -- Isolated test surfaces copy real planetary properties, never the recipe's
 -- required values. Supply one bill of materials and check actual products.
 local function workshop(name)
-  local trial = game.create_surface("rxr-"..name, {width=96,height=96})
-  trial.request_to_generate_chunks({0,0},1)
+  local trial = game.create_surface("rxr-"..name, {width=128,height=128})
+  trial.request_to_generate_chunks({0,0},2)
   trial.force_generate_chunk_requests()
   for key, value in pairs(prototypes.space_location[name].surface_properties or {}) do
     trial.set_property(key,value)
@@ -59,6 +59,9 @@ script.on_event(defines.events.on_tick, function()
                   ei=script.active_mods["exotic-space-industries-razi"],
                   uk=script.active_mods["razi-protocol-uk"] or false}
   local function check(ok, msg) if not ok then failures[#failures+1] = msg end end
+  if script.active_mods["rxr-ore-fixture"] then
+    report.ore_migration = remote.call("rxr-ore-fixture", "check")
+  end
   if script.active_mods.Milestones then
     local presets = remote.call("razi-expansion-resonance-milestones","milestones_presets")
     local objectives = 0
@@ -243,7 +246,8 @@ script.on_event(defines.events.on_tick, function()
     ["oil-refinery"]={"ei-bio-rocket-fuel"},
     ["electric-crusher"]={"ei-crushed-copper"},
     ["big-crusher"]={"ei-crushed-neodym"},
-    ["el_purifier"]={"ei-pure-crushed-neodym","ei-iron-chunk-purifier","el_purify_iron"},
+    ["el_purifier"]={"ei-pure-crushed-neodym"},
+    ["electric-furnace"]={},
     ["el_arc_furnace"]={"ei-molten-neodym"},
     ["el_caster"]={"ei-cast-neodym-ingot"},
     ["el_grower"]={"ei-high-energy-crystal-growing"},
@@ -252,6 +256,16 @@ script.on_event(defines.events.on_tick, function()
     ["ei-nano-factory"]={packs[4]},
     ["kr-crusher"]={"ei-crushed-iron", "ei-crushed-iron-mechanical-parts", "ei-crushed-coke"}
   }
+  for _, m in ipairs{"iron","copper"} do
+    for _, recipe in ipairs{"ei-"..m.."-chunk-purifier", "el_purify_"..m, "razi-purify-enriched-"..m} do
+      table.insert(tests.el_purifier,recipe)
+    end
+    table.insert(tests["electric-furnace"],"ei-"..m.."-ingot-pure-smelting")
+    table.insert(tests.el_arc_furnace,"ei-molten-"..m.."-pure-ore")
+    table.insert(tests.el_arc_furnace,"el_arc_pure_"..m)
+    table.insert(tests.el_caster,"ei-cast-"..m.."-ingot")
+    table.insert(tests.el_caster,"el_cast_pure_"..m)
+  end
   local bound = 0
   for machine, recipes in pairs(tests) do
     for _, recipe in ipairs(recipes) do
@@ -265,10 +279,10 @@ script.on_event(defines.events.on_tick, function()
               recipe .. " incompatible with " .. trial.name .. "/" .. key)
       end
       r.enabled = true
-      local pos = {-27 + 9*(bound % 7), -25 + 10*math.floor(bound/7)}
+      local pos = {-35 + 10*(bound % 8), -30 + 10*math.floor(bound/8)}
       local entity = trial.create_entity{name=machine,position=pos,force=f}
       if entity then
-        if machine~="kr-crusher" then
+        if entity.type~="furnace" then
           entity.set_recipe(recipe)
           local result = entity.get_recipe()
           check(result and result.name==recipe, "assignment failed " .. machine .. "/" .. recipe)
@@ -283,6 +297,10 @@ script.on_event(defines.events.on_tick, function()
           check(inserted>=i.amount-0.001, recipe .. " did not accept " .. i.name .. " (".. inserted .. "/" .. i.amount .. ")")
         end
         local p = r.products[1]
+        -- Both washers list wastewater first. Check the actual solid instead.
+        for _, product in pairs(r.products) do
+          if product.name=="el_pure_iron" or product.name=="el_pure_copper" then p=product end
+        end
         table.insert(storage.jobs, {machine=entity,id=recipe,product=p.name,amount=p.amount,fluid=p.type=="fluid"})
         entity.energy = 1e9
         bound=bound+1
@@ -292,7 +310,7 @@ script.on_event(defines.events.on_tick, function()
     end
   end
   report.machine_assignments = bound
-  check(bound==38,"incomplete machine checks")
+  check(bound==52,"incomplete machine checks")
   report.nauvis = {}
   for _, n in ipairs{"ei-deep-drill","ei-crystal-accumulator","ei-farstation"} do
     report.nauvis[n] = game.surfaces.nauvis.count_entities_filtered{name=n,force=f}

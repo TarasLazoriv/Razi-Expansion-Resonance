@@ -51,9 +51,18 @@ local function metallurgy()
     local molten = "ei-molten-" .. metal
     balance("ei-" .. metal .. "-chunk-purifier", 2,
       {[metal .. "-ore"] = 10, water = 10}, {[pure] = 5, ["ei-dirty-water"] = 10})
-    balance("ei-" .. metal .. "-ingot-pure-smelting", 3.2, {[pure] = 1}, {[metal .. "-plate"] = 1})
+    -- Keep 3.2 s per plate. Washing now pays off before arc casting:
+    -- 100 ore yields 50 plain, 75 washed, or 100 arc-cast plates.
+    balance("ei-" .. metal .. "-ingot-pure-smelting", 9.6, {[pure] = 2}, {[metal .. "-plate"] = 3})
     balance(molten .. "-pure-ore", 0.25, {[pure] = 1}, {[molten] = 20})
     protect(molten .. "-plate")
+    -- Either washer feeds either arc furnace recipe. Keep upstream
+    -- crushing/enrichment bonuses, then make the yield source-independent.
+    for _, name in ipairs{"el_purify_"..metal, "fi_purify_"..metal,
+                          "razi-purify-enriched-"..metal, "razi-purify-enriched-"..metal.."-acid",
+                          "ei-"..metal.."-extraction", "el_arc_pure_"..metal, "el_cast_pure_"..metal} do
+      protect(name)
+    end
   end
 
   for _, metal in ipairs({"gold", "lead"}) do

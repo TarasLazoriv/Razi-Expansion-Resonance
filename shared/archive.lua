@@ -6,6 +6,7 @@ local function set(list)
 end
 
 local archive = {}
+archive.ores = {["ei-pure-iron"]="el_pure_iron", ["ei-pure-copper"]="el_pure_copper"}
 archive.legacy = set{
   "ei-dark-age-lab", "ei-steam-assembler", "ei-steam-crusher",
   "ei-steam-inserter", "ei-steam-long-inserter"
@@ -56,6 +57,14 @@ local hidden = set{
 }
 archive.hidden = hidden
 archive.locked = {}
+for old in pairs(archive.ores) do
+  archive.locked[old] = true
+  -- These generated services already exist for the common item. Do not
+  -- give a recycler two automatic recipes with the same input.
+  for _, suffix in ipairs{"-recycling","-macerating","-arcane-infusion-normal"} do
+    hidden[old .. suffix] = true
+  end
+end
 for _, items in ipairs{archive.logistics, archive.legacy, archive.retired, archive.consolidated} do
   for name in pairs(items) do
     archive.locked[name] = true

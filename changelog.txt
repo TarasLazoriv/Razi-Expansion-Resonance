@@ -8,6 +8,8 @@ Date: 2026-12-26
     - Include an optional Milestones preset with 27 objectives.
   Balancing:
     - Rebalance ore processing, steel, casting, scrap and the first matter stabilizer.
+    - Merge purified iron and copper ore from EI and Expansion. Migrate existing stacks and filters.
+    - Smelt two purified ore into three plates or cast four. Keep both wastewater and molten metal systems separate.
     - Retire duplicate machinery and generated recipes that bypass the progression.
     - Open steel blending before space travel. Support three extra inputs on the Krastorio crusher.
     - Let explorers unlock a craftable terminal on discovery of Gaia for 100 alien knowledge.

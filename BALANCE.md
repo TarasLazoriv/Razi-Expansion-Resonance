@@ -50,19 +50,45 @@ The parent Expansion already retires 21 containers, four loaders and four tanks.
 | Neo belt, underground belt and splitter | 3 | Krastorio superior logistics at 90 items/s. Existing underground pairs remain in place. |
 | Advanced steam locomotive and two wagons | 3 | Standard rail. Basic steam trains retain an early role. Electromagnetic trains retain their charging infrastructure. |
 
-The small burner and electric quarries search radii of 10 and 20 tiles, compared with 5.49 for the AAI area drill. Steam mining, thermal furnaces, deep drilling, bulk inserters, scripted alien structures and stabilizer fields retain distinct roles. The two forms of purified iron and copper have separate inventory IDs, stack sizes and process fluids. Keep the lines sorted by recipe, especially around molten metal pipes.
+The small burner and electric quarries search radii of 10 and 20 tiles, compared with 5.49 for the AAI area drill. Steam mining, thermal furnaces, deep drilling, bulk inserters, scripted alien structures and stabilizer fields retain distinct roles.
 
 **Balance tradeoffs.** The 248k arc furnace uses 400 kW instead of the retired furnace's 30 MW and selects a recipe manually. Casting and growth also use less power. The new hosts require more floor space in several cases. The standard chemical plant and refinery are slower than the former speed-3 machines. The separate six-slot lab is no longer buildable. Measure the impact on power demand and the number of parallel labs in a campaign.
 
-**Save compatibility.** Placed machines remain in place with the same internal IDs. Existing chests, belts, wires and science inventories are not converted. Hidden machines cannot be manufactured for new blueprints. Check old production lines for changed unlocks and inputs, especially the plasma heater, void engine and superior mining drill. If using Milestones, select the Resonance preset to avoid EI-only goals.
+**Save compatibility.** Placed machines retain their internal IDs. Factorio migrates the two EI ore items to their Expansion equivalents, including filters. The common stack limit accommodates a full stack of either original item. Recheck any circuit that used stack counts to measure ore. Hidden machines cannot be manufactured for new blueprints. Check old production lines for changed unlocks and inputs, especially the plasma heater, void engine and superior mining drill. If using Milestones, select the Resonance preset to avoid EI-only goals.
+
+## Shared purified iron and copper
+
+Resonance owns this change because it already balances the EI recipes and depends on both mods. Expansion alone still supports profiles without EI. Both washers and morphium extraction supply `el_pure_iron` or `el_pure_copper`. Each metal can use a single belt, chest and filter.
+
+| Route from 100 raw ore | Purified ore | Plates |
+| --- | ---: | ---: |
+| Smelt raw ore | — | 50 |
+| Wash, smelt | 50 | 75 |
+| Wash, arc melt, cast | 50 | 100 |
+| Enrich, wash, arc melt, cast | 66⅔ | 133⅓ |
+| Crush, enrich, wash, smelt | 100 | 150 |
+| Crush, enrich, wash, arc melt, cast | 100 | 200 |
+
+These are long-run averages for either metal, excluding modules, by-products and ore returns. Crushing yields an average of 1.5 crushed ore per raw ore. Enrichment converts nine to six, then the washer converts enriched ore one to one. Direct smelting takes 9.6 seconds for three plates at crafting speed 1, preserving 3.2 seconds per plate. Crushing and enrichment retain productivity bonuses. The two ore washing recipes, enriched washing, direct smelting of purified ore, arc melting and casting have a productivity cap of zero.
+
+Both washes turn 10 raw ore into 5 purified ore. Fast washing uses 50 water in one second and supports water recovery. Water-saving washing uses 10 water in two seconds and can feed fluorite recovery. Keep their effluents separate. Each purified ore yields either 200 units for casting at 100 per plate or 20 units for casting at 10 per plate. The concentrated melt can share pipes with remelted scrap of the same metal. The iron variant also feeds EI steelmaking.
+
+The recycler has a 25% chance to return the same purified ore. Refunding raw ore from a mixed stack would let the player run the same material through crushing and enrichment bonuses again.
+
+### Sizing an ore line
+
+With normal machines at crafting speed 1, one fast washer or two water-saving washers produce five purified ore per second from ten raw ore per second. One arc furnace on the 200-unit recipe feeds two 100-unit casters for **10 plates per second**. A furnace on the 20-unit recipe feeds four 10-unit casters for **8 plates per second**. The latter also accepts remelted scrap through the same fluid network. Separate the two types of wastewater even if the washers feed a common belt.
+
+In a full crushing and enrichment line, the crusher returns 5 ore per 100 on average. Filtering the 416⅔ units of K2 dirty water for the same metal returns another 0.4167 ore. Recirculating both streams gives a long-run average of **211.45 plates per 100 fresh ore** (`200 / (1 − 0.05 − 1/240)`). This assumes a steady supply of acid and water, no modules and no other input streams.
+
+The later Space Age foundry retains a reason to ship calcite. On the reference profile, 40 enriched ore and one calcite yield 600 molten metal before productivity. With the foundry's built-in 50% bonus at both steps, standard casting gives 135 plates per 40 enriched ore over time. The arc route gives 80 without calcite. This comparison uses the separate Space Age melt, which cannot feed the two arc casting recipes.
 
 ## Material accounting
 
-- 100 iron ore through EI purification yields 50 purified ore, 1,000 molten iron and 100 plates. The full Expansion crushing and enrichment route averages 200 plates before recovering by-products.
 - Lead has an important tradeoff in the parent Expansion mod. Per 100 ore, smelting crushed lead averages 125 lead plates. Enrichment, purification and arc casting average 83.3 lead plates plus 27.8 extra copper ore from enrichment. Both alternatives also receive the same initial crushing by-products. If lead is the constraint, use the short route. Resonance leaves this parent recipe unchanged.
 - 75 neodymium chunks smelt into 25 ingots. Crushing yields 25 powder. With 15 hydrofluoric acid, purification yields 15 purified powder and 5 solution. Arc melting yields 300 molten neodymium. Casting with 30 crushed coal yields 30 ingots. The previous route yielded 10.
 - Two mechanical parts return 8 molten metal, below the 10 required to recast a plate. Productivity is capped on both directions, including the metalworks variants.
-- The recycler refunds one quarter of solid inputs per product for revised purification, steel blend and stabilizer recipes. A stabilizer now returns plasma cubes and EU circuits. High-tech parts still require a protected exotic assembler.
+- The recycler refunds one quarter of solid inputs per product for purified neodymium powder, steel blend and stabilizers. A stabilizer now returns plasma cubes and EU circuits. High-tech parts still require a protected exotic assembler.
 
 ## Manual playtest checklist
 
@@ -89,6 +115,12 @@ The small burner and electric quarries search radii of 10 and 20 tiles, compared
 Встановлені будівлі залишаються на карті. Для старих креслень із прихованими машинами знадобляться складські запаси або заміна обладнання. У Milestones можна вибрати окремий набір **Razi Expansion - Resonance** із 27 цілями.
 
 ## Коротко для гравця
+
+Очищену залізну руду з різних рецептів можна змішувати на одному конвеєрі. Те саме стосується мідної. Швидке промивання дає змогу повернути воду, а ощадне витрачає вп’ятеро менше води й дає сировину для флюориту. Стічні води відводьте окремими трубами.
+
+Зі 100 руди без модулів і повернення побічних продуктів ви отримаєте 50 плит у звичайній печі, 75 після промивання або 100 після промивання й дугової плавки з литтям. Якщо перед промиванням подрібнити та збагатити руду, у середньому вийде 150 плит у печі або 200 у ливарні. Для виходу дугової печі 20 виберіть лиття на 10, для 200 — на 100.
+
+Для 10 плит за секунду без модулів поставте один очисник зі швидким промиванням або два з ощадним, одну дугову піч на 200 і дві ливарні на 100. Витрата становитиме 10 одиниць звичайної руди за секунду. На повній лінії зі збагаченням повертайте руду з дробарки та фільтра брудної води K2 на вхід дробарки. Тоді зі 100 одиниць свіжої руди в середньому вийде 211,45 плити.
 
 На старті поставте окремі дробарки K2 для заліза й карбонізованого вугілля. Із 20 залізних плит і 4 одиниць карбонізованого вугілля отримаєте 10 сталевих плит. Повна переробка 75 шматків неодиму дає 30 зливків, звичайна плавка дає 25.
 

@@ -43,6 +43,12 @@ def check():
     assert name == 'razi-expansion-resonance' and meta['title'] == 'Razi Expansion - Resonance'
     assert {p.name for p in (ROOT/'locale').iterdir() if p.is_dir()} == languages
     assert len(recipes) == 16
+    ores = {'ei-pure-'+m: 'el_pure_'+m for m in ('iron','copper')}
+    mapping = json.loads((ROOT/'migrations/0.1.0-purified-ores.json').read_bytes())['item']
+    assert sorted(map(tuple,mapping)) == sorted(ores.items())
+    ore_recipes = {pattern.format(m) for m in ('iron','copper') for pattern in (
+        'ei-{}-chunk-purifier','el_purify_{}','ei-{}-ingot-pure-smelting',
+        'ei-molten-{}-pure-ore','el_arc_pure_{}','ei-cast-{}-ingot','el_cast_pure_{}')}
     source = locale('en')
     def tokens(value):
         return Counter(re.findall(r'__\d+__|__[A-Z_]+__[\w-]+__|\[[^\]]*\]|\\n', value))
@@ -51,8 +57,8 @@ def check():
         assert source.keys() == entries.keys(), (lang, entries.keys() ^ source.keys())
         for key, value in entries.items():
             assert tokens(value) == tokens(source[key]), (lang,key)
-    for kind, ids in {'recipe':recipes|pack_ids,'technology':newtech,'entity':machines,
-                      'item':items|pack_ids,'mod':{name}}.items():
+    for kind, ids in {'recipe':recipes|pack_ids|ore_recipes,'technology':newtech,'entity':machines,
+                      'item':items|pack_ids|set(ores.values()),'mod':{name}}.items():
         for id in ids:
             for attr in ('name','description'):
                 k = f'{kind}-{attr}.{id}'

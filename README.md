@@ -28,7 +28,7 @@ Open the matrix button at the top of the screen for supply estimates, the Gaia c
 - Start steel blending before your first rocket. Feed iron plates and carbonized coal into separate Krastorio crushers. Mix 40 iron powder with 8 crushed carbonized coal, then smelt the blend for 10 steel plates. The Muluna steam crusher remains an option later.
 - The packaging station makes processors, insulated wire, energy control units and superconductors. The resonance bench also makes supermagnets on Vesta and energy injector pylons. Send matrices from Gaia and keep an extra sample for the synthesizer.
 - Gaia is required for a new victory. Nexus and construction of a black hole remain optional. Razi retains control of its original shipments and victory logic.
-- The conventional ore path through Expansion remains profitable. With 100 iron ore, no modules and no recovery of by-products, EI arc casting now yields 100 plates instead of 500. The crushed and enriched Expansion route yields an average of 200.
+- Share purified iron ore between the two washers and do the same for copper. Keep separate pipes for the two wastewaters and use the matching casting recipe for each melt. With 100 ore, expect 50 plates from straight smelting, 75 after washing, 100 after washing and casting, or an average of 200 after crushing, enrichment, washing and casting. These figures exclude modules and recovered by-products.
 - Existing machines keep their prototypes and old science stock stays in storage. For new factories, see [where the equipment moved](BALANCE.md#one-machine-per-job). The optional **Razi Expansion - Resonance** preset in Milestones tracks 27 production and research goals. It leaves the current preset alone.
 
 See the [balance notes and playtest checklist](BALANCE.md) for the production targets, material tradeoffs and remaining manual tests.
@@ -38,6 +38,8 @@ See the [balance notes and playtest checklist](BALANCE.md) for the production ta
 **Razi Expansion - Resonance** поєднує виробництво Exotic Space Industries з кампанією Razi. Для нового фіналу потрібні Гея та сертифікація. Чорна діра залишається додатковим енергетичним проєктом.
 
 Перед встановленням завершіть поточне дослідження, якщо його умови змінюються, і зробіть резервну копію збереження. Factorio може очистити чергу несумісних досліджень до запуску міграції. Перевірте виробництво сталі, заліза, міді, свинцю й золота. Вихід за деякими рецептами зменшився.
+
+**Залізо й мідь.** Для кожного металу обидва способи промивання дають однакову очищену руду. Її можна подавати на спільну лінію. Брудну воду відводьте окремо. Якщо дугова піч видає 20 одиниць розплаву, виберіть лиття на 10. Якщо видає 200, виберіть лиття на 100.
 
 1. Відкрийте довідник кнопкою з матрицею. Він покаже залишок чотирьох видів наукових пакетів.
 2. До першого рейсу на Гею підготуйте тепло, захист від блискавок, бурову рідину, пару, кислу воду та комплект ремонту. Знайдіть і відремонтуйте зламаний термінал або відкрийте його рецепт за 100 знань і збудуйте власний. Біокамера коштує ще 100 знань.
@@ -56,11 +58,14 @@ Use Python 3.10+ for the standard-library packaging and test scripts.
 python tools/build.py
 python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.0.zip
 python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.0.zip --fresh --no-uk --seed 739153 --production
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.0.zip --legacy-ore --no-uk --production
 ```
 
 The Windows smoke test copies enabled mod ZIPs, settings, the executable and the newest save into a temporary directory. Use `--profile` and `--save` to select paths, or `--fresh` to generate a new map. Test Lua is loaded through a separate helper mod and is excluded from the distribution. The checks target the reference profile and can require adjustment after upstream releases. A short simulation cannot validate an entire campaign.
 
-Use `--production` for 11,010 ticks of powered machine tests. The helper provides ingredients and power, enables the recipes in the disposable world and copies planetary properties. It checks all 67 transferred jobs for assignment and 38 representative machine/recipe combinations for output, including legacy equipment. These checks isolate crafting and furnace selection. They do not simulate a supply network or planetary hazards.
+Use `--legacy-ore` to create a pre-Resonance save with both types of ore, rare stacks and inserter filters, then load it with Resonance and check the migration. To test an update from the earlier 0.1.0 playtest, supply its archive via `--previous-zip` alongside `--legacy-ore` and the current `--zip`.
+
+Use `--production` for 11,010 ticks of powered machine tests. The helper provides ingredients and power, enables the recipes in the disposable world and copies planetary properties. It checks all 67 transferred jobs for assignment and 52 machine/recipe combinations for output, including both metals and legacy equipment. These checks isolate crafting and furnace selection. They do not simulate a supply network or planetary hazards.
 
 The four recipe categories and new prototypes are registered in `data.lua`. The final-fixes pass reconciles balance, machine categories, research and retired recipes after the parent mods. Shared unlock and archive definitions also drive force migrations. The guide reads research on demand without scanning the factory every tick.
 

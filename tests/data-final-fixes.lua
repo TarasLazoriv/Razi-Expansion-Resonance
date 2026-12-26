@@ -21,8 +21,43 @@ local function input(name, item, expected) amount(name, "ingredients", item, exp
 local function output(name, item, expected) amount(name, "results", item, expected) end
 for _, m in ipairs({"iron","copper"}) do
   input("ei-"..m.."-chunk-purifier",m.."-ore",10)
-  output("ei-"..m.."-chunk-purifier","ei-pure-"..m,5)
-  output("ei-"..m.."-ingot-pure-smelting",m.."-plate",1)
+  local pure, old = "el_pure_"..m, "ei-pure-"..m
+  assert(raw.item[old].hidden and not raw.item[pure].hidden)
+  assert(raw.item[pure].stack_size >= raw.item[old].stack_size)
+  output("ei-"..m.."-chunk-purifier",pure,5)
+  input("ei-"..m.."-chunk-purifier","water",10)
+  output("ei-"..m.."-chunk-purifier","ei-dirty-water",10)
+  output("ei-"..m.."-extraction",pure,1)
+  assert(raw.recipe["ei-"..m.."-extraction"].main_product==pure)
+  input("el_purify_"..m,m.."-ore",10)
+  input("el_purify_"..m,"water",50)
+  output("el_purify_"..m,"el_dirty_water",50)
+  output("el_purify_"..m,pure,5)
+  input("razi-purify-enriched-"..m,"kr-enriched-"..m,10)
+  output("razi-purify-enriched-"..m,pure,10)
+  input("kr-enriched-crushed-"..m,"crushed-"..m.."-ore",9)
+  output("kr-enriched-crushed-"..m,"kr-enriched-"..m,6)
+  input(m.."-plate",m.."-ore",2)
+  output(m.."-plate",m.."-plate",1)
+  input("ei-"..m.."-ingot-pure-smelting",pure,2)
+  input("ei-molten-"..m.."-pure-ore",pure,1)
+  input("el_arc_pure_"..m,pure,1)
+  output("el_arc_pure_"..m,"el_arc_pure_"..m,200)
+  input("el_cast_pure_"..m,"el_arc_pure_"..m,100)
+  output("el_cast_pure_"..m,m.."-plate",1)
+  output("ei-cast-"..m.."-ingot",m.."-plate",1)
+  local recycle = raw.recipe[pure.."-recycling"]
+  assert(recycle.maximum_productivity==0 and #recycle.results==1)
+  output(recycle.name,pure,1)
+  assert(recycle.results[1].independent_probability==0.25)
+  assert(raw.recipe[old.."-recycling"].enabled==false)
+  output("ei-"..m.."-ingot-pure-smelting",m.."-plate",3)
+  assert(raw.recipe["ei-"..m.."-ingot-pure-smelting"].energy_required == 9.6)
+  for _, id in ipairs{"ei-"..m.."-chunk-purifier", "el_purify_"..m, "razi-purify-enriched-"..m,
+                      "ei-"..m.."-ingot-pure-smelting", "ei-molten-"..m.."-pure-ore",
+                      "ei-cast-"..m.."-ingot", "el_arc_pure_"..m, "el_cast_pure_"..m} do
+    assert(raw.recipe[id].maximum_productivity==0 and not raw.recipe[id].allow_productivity, id)
+  end
   output("ei-molten-"..m.."-pure-ore","ei-molten-"..m,20)
   input("ei-cast-"..m.."-ingot","ei-molten-"..m,10)
 end
@@ -96,8 +131,7 @@ local terminal = ancestors("ei-alien-console")
 assert(terminal["ei-gaia"] and not terminal["ei-bio-chamber"] and not terminal["ei-resonance-synthesizer"])
 for product, id in pairs{
   ["ei-matter-stabilizer"]="ei-matter-stabilizer", ["ei-steel-blend"]="ei-steel-blend",
-  ["ei-pure-crushed-neodym"]="ei-pure-crushed-neodym",
-  ["ei-pure-iron"]="ei-iron-chunk-purifier", ["ei-pure-copper"]="ei-copper-chunk-purifier"
+  ["ei-pure-crushed-neodym"]="ei-pure-crushed-neodym"
 } do
   local recycler = raw.recipe[product .. "-recycling"]
   local units
@@ -156,6 +190,14 @@ for name in pairs(archive.consolidated) do
   merged = merged + 1
 end
 for name, r in pairs(raw.recipe) do
+  -- Hidden services can still run in automatic machines.
+  if not archive.hidden[name] then
+    for _, rows in ipairs{r.ingredients or {}, r.results or {}} do
+      for _, row in ipairs(rows) do
+        assert(not archive.ores[row.name], "obsolete ore in " .. name)
+      end
+    end
+  end
   if name:match("^ei%-htr%-") then
     assert(not has(r.categories,"ferrum-infusion"), "invalid reactor host " .. name)
   end
