@@ -1,4 +1,4 @@
-"""Draw the original Resonance badges, science vials and cover. Requires Pillow."""
+"""Draw the original Resonance badges and cover. For science cards run node tools/cards.cjs. Requires Pillow."""
 from pathlib import Path
 from math import cos, sin, pi
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -82,26 +82,6 @@ for i,name in enumerate("packaging resonance magnetics control certification pro
     start();p=palettes[[0,2,4,3,1,2,2,3,1,3,0,4,1,2,0,3,0,4,4][i]]
     badge(name,p)
     finish(folder/("rxr-"+name+".png"),128 if i<5 else 64)
-for i,s in enumerate("wgqh"):
-    start();p=palettes[i]
-    box(21,3,43,16,dark,4);box(22,7,42,27,dark)
-    for r,c in [(24,dark),(22,"#a3bac7"),(20,"#213948"),(18,p[0])]:dot(32,37,r,c)
-    box(25,12,39,28,"#345766",2)
-    dot(32,38,17,p[1]);dot(32,39,13,p[0])
-    box(22,4,42,15,"#688695",2);box(23,5,41,8,white,1);box(23,10,41,13,p[1])
-    if i==0:
-        for j in range(8):line([radial(32,39,7,j*pi/4),radial(32,39,12,j*pi/4)],p[2],4)
-        ring(32,39,9,p[2],5)
-    if i==1:
-        poly([(24,47),(23,38),(28,32),(42,28),(40,40),(36,45),(27,47)],p[2])
-        line([(22,49),(37,34)],p[0],2)
-    if i==2:
-        for a in [24,32,40]:
-            for b in [31,39,47]:dot(a,b,2.4,p[2])
-    if i==3:
-        ring(32,39,10,p[2],3);dot(32,39,6,dark);line([(20,43),(44,35)],white,1.7)
-    ring(32,37,20,white,1.9,194,240)
-    finish(folder/("pack-"+s+".png"),64)
 start()
 box(0,0,64,64,dark)
 for i in range(2,64,4):

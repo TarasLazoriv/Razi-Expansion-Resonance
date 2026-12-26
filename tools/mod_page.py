@@ -1,6 +1,7 @@
 """Build two offline guides and gallery assets without rebuilding the mod."""
 import base64
 from html import escape
+import json
 from pathlib import Path
 import re
 import shutil
@@ -10,10 +11,12 @@ repo = Path(__file__).resolve().parents[1]
 docs = repo / "docs"
 output = repo / "dist" / "mod-page"
 output.mkdir(exist_ok=True, parents=True)
-prefix = "Resonance-0.1.3"
-# Pin the portal images to the published artwork for this version.
+version = json.loads((repo / "info.json").read_bytes())["version"]
+prefix = f"Resonance-{version}"
+# Use the repository gallery for development versions until the new artwork is published.
+art_ref = {"0.1.3": "c43cb1a9a34c7be7d0edc9d40988f8fcfa54f4dd"}.get(version, "main")
 image_base = ("https://raw.githubusercontent.com/TarasLazoriv/Razi-Expansion-Resonance/"
-              "c43cb1a9a34c7be7d0edc9d40988f8fcfa54f4dd/docs/")
+              f"{art_ref}/docs/")
 
 STYLE = """
 *{box-sizing:border-box}body{margin:0;background:#0a1121;color:#e7efff;
@@ -94,7 +97,7 @@ def build(lang, archive):
     html = f"""<!doctype html><html lang="{lang}"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Razi Expansion - Resonance · {lang.upper()}</title><style>{STYLE}</style>
-<header id="top">FACTORIO 2.1 / RESONANCE 0.1.3 <a href="{prefix}-{other}.html">{switch}</a></header>
+<header id="top">FACTORIO 2.1 / RESONANCE {version} <a href="{prefix}-{other}.html">{switch}</a></header>
 <main>{body}<footer><a href="#top">{top} ↑</a></footer></main>
 <dialog><button aria-label="{close}">×</button><img alt=""></dialog>
 <script>{ZOOM}

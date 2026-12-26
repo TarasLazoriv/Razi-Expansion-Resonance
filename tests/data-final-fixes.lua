@@ -10,6 +10,15 @@ local packs = {
   "ei-electricity-age-tech", "ei-alien-computer-age-tech", "ei-quantum-age-tech",
   "ei-black-hole-exotic-age-tech"
 }
+local symbols = {"w", "g", "q", "h"}
+for i, id in ipairs(packs) do
+  local card = assert(raw.item[id] or (raw.tool and raw.tool[id]), id)
+  local expected = "__razi-expansion-resonance__/graphics/icons/pack-" .. symbols[i] .. ".png"
+  assert(not card.pictures, id .. ": stale belt sprite")
+  for _, p in ipairs({card, assert(raw.recipe[id])}) do
+    assert(p.icon == expected and p.icon_size == 64 and not p.icons, id .. ": wrong card icon")
+  end
+end
 local function amount(name, key, item, expected)
   for _, i in ipairs(raw.recipe[name][key]) do
     if i.name == item then

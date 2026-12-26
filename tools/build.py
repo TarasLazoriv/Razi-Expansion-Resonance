@@ -103,6 +103,9 @@ def check():
         assert data.startswith(b'\x89PNG\r\n\x1a\n'),path
         return tuple(int.from_bytes(data[i:i+4],'big') for i in (16,20))
     assert dimensions(ROOT/'thumbnail.png') == (256,256)
+    cards = {ROOT/'graphics/icons'/f'pack-{key}.png' for key in 'wgqh'}
+    assert set((ROOT/'graphics/icons').glob('pack-*.png')) == cards
+    assert len({f.read_bytes() for f in cards}) == 4, 'Each science card must have distinct artwork'
     for i in recipes|newtech|{'pack-w','pack-g','pack-q','pack-h'}:
         size=128 if i in newtech else 64
         assert dimensions(ROOT/'graphics/icons'/(i+'.png'))==(size,size), i

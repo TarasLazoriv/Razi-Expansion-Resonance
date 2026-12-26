@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.4
+Date: 2026-12-26
+  Graphics:
+    - Fit Alt-mode science cards on the lab dome, including early labs with only a few occupied slots. Keep installed modules in a separate row below the cards.
+    - Give the engineering, biology, quantum and stability packs a matching tech card design. Each card has its own symbol and color.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.3
 Date: 2026-12-26
   Important:

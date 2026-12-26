@@ -8,12 +8,14 @@
 
 **Shared research.** Resonance retires eight redundant science packs. Four specialized packs take you from engineering on Nauvis through alien biology on Gaia to quantum research and orbital certification. That certification unlocks Convergence ignition.
 
-**Factorio 2.1 · Space Age · Razi Protocol · v0.1.3** · [MIT License](LICENSE)
+**Factorio 2.1 · Space Age · Razi Protocol · v0.1.4** · [MIT License](LICENSE)
 
 [Install or upgrade](#install-or-upgrade) · [Research](#research-on-gaia) · [Progression checks](PROGRESSION.md) · [Українською](docs/mod-page.uk.md)
 
 > [!IMPORTANT]
 > **Upgrading an existing factory?** Keep an untouched save. If old Exotic Industries science packs are still in labs, [preserve the old slots for the first load](#moving-an-existing-save) so the mod can exchange their contents.
+
+In Alt mode, lab cards now sit on the dome above the module slots. Look for a gold gear on the engineering card, a green leaf for biology, a blue atom for quantum research and a violet ring for stability.
 
 ## Follow the metal
 
@@ -78,7 +80,7 @@ Placed machines keep their inventories and recipes. See [where equipment moved](
 
 Use Factorio 2.1.25 or later in the 2.1 series, Space Age and the complete Razi Protocol profile. The reference setup uses Razi Protocol 3.8.3 with Exotic Space Industries, Krastorio 2, K2 Spaced Out, 248k Redux, Lignumis and Muluna. See [info.json](info.json) for exact dependency versions. English and Ukrainian are included. The separate Razi Ukrainian translation pack is optional.
 
-1. Install **Razi Expansion - Resonance** alongside the pack. For a manual installation, use `razi-expansion-resonance_0.1.3.zip`. GitHub’s source archive has a different directory structure.
+1. Install **Razi Expansion - Resonance** alongside the pack. For a manual installation, use `razi-expansion-resonance_0.1.4.zip`. GitHub’s source archive has a different directory structure.
 2. Disable standalone Expansion (`razi-protocol-balance`) and the one-time transfer helper (`razi-resonance-transfer`). The single Resonance ZIP contains the full Expansion feature set.
 3. For a new game, leave the legacy lab setting off, restart Factorio and start a map. For a saved game, follow the steps below.
 
@@ -99,9 +101,9 @@ Factorio removes the contents of deleted lab slots before a script can exchange 
 
 **Resonance** — розширення для [Razi Protocol](https://mods.factorio.com/mod/razi-protocol). Його головна мета — **поглиблена інтеграція Exotic Space Industries у Razi Expansion**. Обидва моди тепер мають спільні машини, виробничі лінії та шлях досліджень від першої сталі на Наувісі до Конвергенції.
 
-Версія 0.1.3 містить усі функції колишнього балансера. Для встановлення достатньо одного архіву `razi-expansion-resonance_0.1.3.zip` на додачу до збірки Razi Protocol. Для нового фіналу потрібні Гея та сертифікація. Перед останньою поставкою Razi Protocol 3.8.3 також перевіряє дев’ять перемог у Nexus, робочі радари в семи системах, відвідані цілі експедицій і приймач Дайсона. Будувати чорну діру Exotic Industries необов’язково.
+Версія 0.1.4 містить усі функції колишнього балансера. Для встановлення достатньо одного архіву `razi-expansion-resonance_0.1.4.zip` на додачу до збірки Razi Protocol. Для нового фіналу потрібні Гея та сертифікація. Перед останньою поставкою Razi Protocol 3.8.3 також перевіряє дев’ять перемог у Nexus, робочі радари в семи системах, відвідані цілі експедицій і приймач Дайсона. Будувати чорну діру Exotic Industries необов’язково.
 
-**Перед першим відкриттям старої карти у 0.1.3** збережіть оригінал. Якщо в лабораторіях залишилися старі пакети EI або ви в цьому не впевнені, виконайте три кроки. Інакше Factorio прибере вміст вилучених слотів до обміну.
+**Перед переходом зі старої карти до 0.1.3 або новішої версії** збережіть оригінал. Якщо в лабораторіях залишилися старі пакети EI або ви в цьому не впевнені, виконайте три кроки. Інакше Factorio прибере вміст вилучених слотів до обміну.
 
 1. У початкових налаштуваннях модів увімкніть **Resonance · Зберегти старі слоти лабораторій на одне завантаження** та перезапустіть гру.
 2. Завантажте оригінал з поточними модами. Після обміну збережіть гру під новою назвою.
@@ -130,12 +132,12 @@ Use Python 3.10+ for the standard-library packaging and test scripts. The [progr
 
 ```powershell
 python tools/build.py
-python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.3.zip --prepare-labs --save "C:/path/to/old-save.zip"
-python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.3.zip
-python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.3.zip --fresh --no-uk --seed 739153 --production
-python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.3.zip --expansion ../razi-protocol-balance_0.1.14.zip --legacy-ore --no-uk --production
-python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.3.zip --expansion ../razi-protocol-balance_0.1.14.zip --legacy-ore --previous-zip ../razi-expansion-resonance_0.1.0.zip --production
-python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.3.zip --expansion ../razi-protocol-balance_0.1.14.zip --compare-split --previous-zip ../razi-expansion-resonance_0.1.1.zip
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.4.zip --prepare-labs --save "C:/path/to/old-save.zip"
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.4.zip
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.4.zip --fresh --no-uk --seed 739153 --production
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.4.zip --expansion ../razi-protocol-balance_0.1.14.zip --legacy-ore --no-uk --production
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.4.zip --expansion ../razi-protocol-balance_0.1.14.zip --legacy-ore --previous-zip ../razi-expansion-resonance_0.1.0.zip --production
+python tools/smoke.py --game "D:/Games/Steam/steamapps/common/Factorio" --zip dist/razi-expansion-resonance_0.1.4.zip --expansion ../razi-protocol-balance_0.1.14.zip --compare-split --previous-zip ../razi-expansion-resonance_0.1.1.zip
 ```
 
 The Windows smoke test copies enabled mod ZIPs, settings, the executable and the newest save into a temporary directory. Use `--profile` and `--save` to select paths, or `--fresh` to generate a new map. Test Lua is loaded through a separate helper mod and is excluded from the distribution. The checks target the reference profile and can require adjustment after upstream releases. A short simulation cannot validate an entire campaign.
@@ -153,7 +155,7 @@ Use `--production` for 11,010 ticks of powered machine tests. The helper provide
 For a pre-0.1.1 save with standalone Expansion, `tools/transfer.py` can make a private, one-time transfer mod for **one unchanged save**. Run it while the installed profile still matches the old save. The tool copies the profile and map to a disposable folder, measures the melt in player-owned machines and networks, and benchmarks the same save with the combined ZIP and the helper. It exports a helper only after the measured metal totals match. It never writes to the original save or the game's mod directory.
 
 ```powershell
-python tools/transfer.py --game "D:/Games/Steam/steamapps/common/Factorio" --save "C:/path/to/old-save.zip" --resonance dist/razi-expansion-resonance_0.1.3.zip --out ../private-transfer
+python tools/transfer.py --game "D:/Games/Steam/steamapps/common/Factorio" --save "C:/path/to/old-save.zip" --resonance dist/razi-expansion-resonance_0.1.4.zip --out ../private-transfer
 ```
 
 Keep that helper private. It contains a map seed, tick, entity locations and amounts. Enable it together with both new mods, open a copy of the original save, and check for the transfer message. Save in a new slot and disable the helper. If the message is missing, keep the original and check that the helper matches the selected save. A later save requires a new measurement.
@@ -164,4 +166,6 @@ The four recipe categories and new prototypes are registered in `data.lua`. The 
 
 Razi Protocol is the host. It is deliberately omitted from the add-on manifest so the host can list Resonance. On Razi 3.8.3 the Convergence tree and rewritten recipes become available during the host's final pass. When Resonance runs first, it waits for the Nexus vault subgroup registration, restores the original registration function and applies the overlay once. Revisit that boundary if the host changes its final batch. Without the host the integration does not enable its prototypes or runtime controls.
 
-The committed PNGs are ready to use. To regenerate the artwork, run `python tools/icons.py` with Pillow and `node tools/machine_art.cjs` with Sharp. Review the supported languages of the parent Razi Protocol before each release. Include its built-in and officially listed translation locales except Russian. The English files are the source for translations.
+After packaging, run `python tools/preview_labs.py --game "D:/Games/Steam/steamapps/common/Factorio"` to render a separate test map in `dist/preview/`. The left column reproduces 0.1.3, the middle uses the new layout, and the right shows the four Resonance cards and scattered slots. The test uses your installed Krastorio2Assets archive and a disposable profile.
+
+The committed PNGs are ready to use. To regenerate the artwork, run `python tools/icons.py` with Pillow, then `node tools/cards.cjs` and `node tools/machine_art.cjs` with Sharp. Review the supported languages of the parent Razi Protocol before each release. Include its built-in and officially listed translation locales except Russian. The English files are the source for translations.

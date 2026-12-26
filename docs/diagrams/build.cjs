@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const sharp = require("sharp");
+const {version} = require("../../info.json");
 const W=1200, ink="#081126",paper="#f3f9ff",muted="#b8cae2";
 const sky="#65d9ff", mint="#46f2c5", sun="#ffca54", orange="#ff8750", berry="#ff719e", iris="#ba98ff", blue="#80a7ff";
 const tones={sky:[sky,"#2880e7"],mint:[mint,"#13a5ac"],sun:[sun,"#f57123"],orange:[orange,"#d03b45"],berry:[berry,"#dd3e80"],iris:[iris,"#7c56f1"],blue:[blue,"#3751dc"]};
@@ -91,7 +92,7 @@ function page(n,k,h,title,sub){
  const c=tones[k][0];
  let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+h+'" viewBox="0 0 '+W+' '+h+'" role="img"><title>'+escape(title)+'</title><desc>'+escape(sub)+'</desc>'+defs;
  s+=rect(0,0,W,h,url("space"))+rect(0,0,W,h,url('grid'))+circle(1130,15,420,url(k+'-glow'),.8)+circle(0,h,430,url('blue-glow'),.35)+rect(0,0,W,6,k);
- s+=g(76,58,1.1,emblem(k))+txt(120,67,'RAZI EXPANSION',24,paper,'start',800,2.3)+txt(371,67,'/',25,muted)+txt(398,67,'RESONANCE',24,c,'start',800,2.3)+mono(604,67,'0.1.3',22,muted,'start');
+ s+=g(76,58,1.1,emblem(k))+txt(120,67,'RAZI EXPANSION',24,paper,'start',800,2.3)+txt(371,67,'/',25,muted)+txt(398,67,'RESONANCE',24,c,'start',800,2.3)+mono(604,67,version,22,muted,'start');
  s+=ticks(926,51,6,c)+mono(1146,67,'0'+n+' / 05',23,paper,'end');
  s+=txt(50,144,title,57,paper,"start",800,-.9)+txt(53,188,sub,28,muted,'start',500);
  return s;
@@ -182,11 +183,11 @@ function steel(uk){
  return s+footer(h,'orange',tr("After reaching Muluna, you can also use steam crushers.","Після висадки на Мулуні можна використовувати й парові дробарки."));
 }
 
-function vial(k,key){
- const c=tones[k][0];
- return rect(-15,-46,30,22,'metal',2,1,ink,3)+rect(-20,-46,40,10,k,3,1,ink,2)+
- circle(0,5,39,'coal',1,ink,3)+circle(0,5,32,k,1,c,2)+
- line("M-26 2Q-23 -18 -5 -21",paper,4,.6)+txt(0,20,key,40,ink,"middle",900);
+function techCard(k,key){
+ const file=path.join(__dirname,"../../graphics/icons","pack-"+key.toLowerCase()+".png");
+ const data=fs.readFileSync(file).toString("base64");
+ return '<image xmlns:xlink="http://www.w3.org/1999/xlink" x="-47" y="-47" width="94" height="94" xlink:href="data:image/png;base64,'+data+'"/>'+
+   circle(36,31,19,k,1,ink,3)+txt(36,39,key,23,ink,"middle",900);
 }
 function science(uk){
  const h=1030, tr=(en,ua)=>uk?ua:en;
@@ -200,7 +201,7 @@ function science(uk){
  rows.forEach(([key,k,title,note,sum,rate],i)=>{
    const y=285+i*124,c=tones[k][0];
    if(i<3) s+=down(116,y+39,y+84,tones[rows[i+1][1]][0]);
-   s+=badge(116,y,k,vial(k,key),.69)+txt(194,y-4,title,32,paper,"start")+txt(194,y+34,note,25,muted,"start",500)+
+   s+=badge(116,y,k,techCard(k,key),.69)+txt(194,y-4,title,32,paper,"start")+txt(194,y+34,note,25,muted,"start",500)+
    txt(1143,y+2,sum,44,c,"end",800)+txt(1143,y+36,rate,23,muted,"end",500);
    if(i<3) s+=line("M194 "+(y+63)+"H1143","#304461",1.5);
  });
@@ -236,7 +237,7 @@ function matrix(uk){
  rect(183,465,294,43,"#123642",19)+txt(330,495,tr("Return 1 sample","Повернення 1 зразка"),23,mint);
  s+=line("M1000 452V517Q1000 539 977 539H178Q160 539 160 557",iris,4)+line("M975 539H1022Q1040 539 1040 557",iris,4);
  const routes=[
-  ['sky',vial('sky','Q'),tr('1 matrix','1 матриця'),tr("8 Q packs","8 пакетів Q"),tr("Quantum research","Квантова наука")],
+  ['sky',techCard('sky','Q'),tr('1 matrix','1 матриця'),tr("8 Q packs","8 пакетів Q"),tr("Quantum research","Квантова наука")],
   ['berry',magnet(),tr('4 matrices','4 матриці'),tr("5 supermagnets","5 супермагнітів"),tr('Bench on Vesta','Стенд на Весті')],
   ['mint',power('mint'),tr('2 matrices','2 матриці'),tr(['6 energy','control units'],['6 блоків','енергоконтролю']),tr("Packaging station","Станція корпусування")],
   ['sun',power('sun')+glyph(27,-27,1,paper),tr('8 matrices','8 матриць'),tr(['10 energy','control units'],['10 блоків','енергоконтролю']),tr("After certification","Після сертифікації")]
