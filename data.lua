@@ -1,3 +1,4 @@
+if not mods["razi-protocol"] then return end
 -- Register prototypes before the pack's compatibility passes inspect the recipe graph.
 local root = "__razi-expansion-resonance__/graphics/icons/"
 local function component(id, order, stack, kilograms)

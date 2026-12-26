@@ -1,6 +1,7 @@
 -- No global technology reset: other mods own many runtime unlocks and bonuses.
 local archive = require("shared.archive")
 local links = require("prototypes.tech-links")
+local science = require("scripts.science")
 local M = {}
 local ignition = "razi-convergence-ignition"
 local certification = "rxr-certification"
@@ -84,6 +85,12 @@ local function sync_recipes(force)
     local recipe = recipes[name]
     if recipe and recipe.enabled then recipe.enabled = false end
   end
+  for id in pairs(archive.unused_inputs) do
+    for _, prefix in ipairs{"upcycling-", "ufp_matterantimatter_"} do
+      local r = recipes[prefix..id]
+      if r and r.prototype.hidden and not r.prototype.enabled and r.enabled then r.enabled = false end
+    end
+  end
 end
 
 local function restore_recipe(machine, name, quality)
@@ -152,6 +159,7 @@ end
 
 function M.notify(player)
   if not (player and player.valid and player.connected) then return end
+  science.notify(player)
   local state = storage.rxr_migrations and storage.rxr_migrations[player.force.index]
   if not state or not state.existing or state.notified[player.index] then return end
   player.print({"rxr-migration.summary", state.folded, state.restored})

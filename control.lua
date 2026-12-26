@@ -1,8 +1,11 @@
+if not script.active_mods["razi-protocol"] then return end
 local guide = require("scripts.guide")
 local migration = require("scripts.migration")
+local science = require("scripts.science")
 require("scripts.milestones")
 
 local function synchronize()
+  science.run()
   for _, force in pairs(game.forces) do
     if force.name ~= "enemy" and force.name ~= "neutral" then
       migration.run(force, false)
@@ -23,6 +26,7 @@ local function refresh(event)
 end
 
 local function forget_team(index)
+  if storage.rxr_science then storage.rxr_science[index] = nil end
   if storage.rxr_migrations then storage.rxr_migrations[index] = nil end
   if storage.rxr_guide_alerts then storage.rxr_guide_alerts[index] = nil end
 end

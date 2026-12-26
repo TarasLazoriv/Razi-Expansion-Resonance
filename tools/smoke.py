@@ -25,6 +25,7 @@ parser.add_argument("--fresh", action="store_true", help="Create a new map in th
 parser.add_argument("--legacy-ore", action="store_true", help="Check ore, fluids, barrels and filter migration on a seeded map")
 parser.add_argument("--previous-zip", type=Path, help="Use 0.1.0 for an ore fixture or 0.1.1 for --compare-split")
 parser.add_argument("--production", action="store_true", help="Simulate full batches, including the 180-second recovery recipe")
+parser.add_argument("--prepare-labs", action="store_true", help="Keep the old lab layout for the stock exchange test")
 parser.add_argument("--seed", default="482967", type=int, help="Map seed for --fresh")
 args = parser.parse_args()
 if args.legacy_ore and args.fresh:
@@ -87,11 +88,16 @@ def test(root):
     helper = mods/(probe+"_0.0.1")
     helper.mkdir()
     (helper/"info.json").write_text(json.dumps(dict(name=probe, version="0.0.1", author="Test", title="RXR checks",
-                                                 factorio_version="2.1", dependencies=[name])))
+                                                 factorio_version="2.1", dependencies=[name,"razi-protocol"])))
     if args.compare_split:
         shutil.copyfile(repo/"tests/compare.lua",helper/"control.lua")
     else:
-        for file in ("control.lua", "data-final-fixes.lua", "lab-icons.lua"):
+        # Only the disposable probe sets this. Leave the profile and distribution untouched.
+        value = "true" if args.prepare_labs else "false"
+        (helper/"settings-updates.lua").write_text(
+            'local s=data.raw["bool-setting"]["rxr-prepare-labs"]\n'
+            f's.hidden=true\ns.forced_value={value}\ns.default_value={value}\n', encoding="utf8")
+        for file in ("control.lua", "data-final-fixes.lua", "lab-icons.lua", "science.lua"):
             shutil.copyfile(repo/"tests"/file, helper/file)
     if args.legacy_ore:
         setup = mods/(fixture+"_0.0.1")
@@ -110,7 +116,7 @@ def test(root):
                            creationflags=subprocess.CREATE_NO_WINDOW)
         logpath = wd/"factorio-current.log"
         log = logpath.read_text(encoding="utf-8", errors="replace") if logpath.exists() else ""
-        notes = [l for l in log.splitlines() if "[rxr-check]" in l or "Loading mod "+name+" " in l]
+        notes = [l for l in log.splitlines() if "[rxr-check]" in l or "Loading mod "+name+" " in l or "[rxr-science]" in l]
         print("\n".join(notes[-12:]), flush=True)
         if p.returncode:
             print(log[-2300:] or (p.stdout+p.stderr).decode("utf-8", errors="replace")[-2300:])

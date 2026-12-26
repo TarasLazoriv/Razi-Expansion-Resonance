@@ -25,7 +25,7 @@ archive.consolidated = set{
 -- Never grant a different technology or wipe existing research on a save.
 archive.leaves = set{
   "ei-advanced-electric-mining-drill", "ei-neo-logistics", "ei-steam-advanced-train",
-  "ei-advanced-centrifuge", "ei-neo-assembler", "ei-advanced-crusher"
+  "ei-advanced-centrifuge", "ei-neo-assembler", "ei-advanced-crusher", "ei-rocket-parts"
 }
 archive.logistics = set{
   "ei-loader", "ei-fast-loader", "ei-express-loader", "ei-neo-loader",
@@ -36,10 +36,20 @@ for _, size in ipairs{"1x1", "2x2", "6x6"} do
     archive.logistics["ei-" .. size .. "-container" .. suffix] = true
   end
 end
-archive.retired = set{
-  "ei-dark-age-tech", "ei-steam-age-tech", "ei-computer-age-tech",
-  "ei-advanced-computer-age-tech", "ei-fusion-quantum-age-tech",
-  "ei-imersite-quantum-age-tech", "ei-matter-quantum-age-tech", "ei-exotic-age-tech"
+archive.retired = require("shared.science")
+-- Already withdrawn in this pack by K2SO or Razi. Foreign research tools
+-- are not EI currency. Never convert them or touch scripted/dummy inputs.
+archive.unused_inputs = set{
+  "kr-basic-tech-card", "guilt-science-pack", "resignation-science-pack",
+  "linox-item_linox-science-pack"
+}
+-- Razi removed the only sources for the pump, solenoid and fuel. The EI
+-- rocket part is not Factorio's rocket-part and no silo accepts it.
+archive.orphans = set{
+  "ei-gaia-pump", "ei-induction-matrix-advanced-solenoid", "ei-advanced-rocket-fuel",
+  "ei-rocket-parts", "bioluminescent-ei-burner-assembler",
+  "bioluminescent-ei-heat-chemical-plant", "bioluminescent-ei-heat-steel-furnace",
+  "harene-infused-ei-radio-station", "harene-infused-ei-crystal-radio-station"
 }
 archive.proofs = set{
   "ei-electricity-age-tech", "ei-alien-computer-age-tech", "ei-quantum-age-tech",
@@ -50,7 +60,7 @@ local protected = set{
   "ei-high-tech-parts", "ei-advanced-semiconductor", "ei-computing-unit"
 }
 local hidden = set{
-  "harene-infused-ei-radio-station", "harene-infused-ei-crystal-radio-station",
+  "ei-rocket-parts-odd-plating", "umr_interface_ei-advanced-rocket-fuel_recipe",
   "ei-ceramic-steam-assembler", "ei-cable-to-plates",
   "razi-upgrade-ei-steam-inserter", "razi-upgrade-ei-steam-long-inserter",
   "razi-upgrade-assembling-machine-1-ei"
@@ -70,18 +80,21 @@ for old in pairs(archive.ores) do
     hidden[old .. suffix] = true
   end
 end
-for _, items in ipairs{archive.logistics, archive.legacy, archive.retired, archive.consolidated} do
+for _, items in ipairs{archive.logistics, archive.legacy, archive.retired, archive.consolidated, archive.orphans} do
   for name in pairs(items) do
     archive.locked[name] = true
     hidden[name] = true
     protected[name] = true
   end
 end
-for name in pairs(archive.consolidated) do
+local function hide_variants(name)
   for _, prefix in ipairs{"harene-infused-", "bioluminescent-"} do
     local variant = prefix .. name
     archive.locked[variant], hidden[variant], protected[variant] = true, true, true
   end
+end
+for _, group in ipairs{archive.legacy, archive.consolidated, archive.logistics} do
+  for name in pairs(group) do hide_variants(name) end
 end
 for name in pairs(archive.proofs) do protected[name] = true end
 
@@ -97,6 +110,7 @@ end
 -- return themselves. Retire the full dead end, including the active packs.
 for _, group in ipairs{archive.retired, archive.proofs} do
   for name in pairs(group) do
+    archive.locked["void-data-disk-" .. name] = true
     for _, prefix in ipairs{"void-data-disk-", "void-disk-ascension-", "void-disk-refining-"} do
       hidden[prefix .. name] = true
     end

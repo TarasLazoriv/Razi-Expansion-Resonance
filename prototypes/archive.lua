@@ -79,7 +79,7 @@ end
 local function apply()
   -- Keep the original item and entity types, stack sizes and inventories.
   for name in pairs(archive.locked) do
-    for _, kind in ipairs{"item", "tool"} do
+    for kind in pairs(defines.prototypes.item) do
       local item = data.raw[kind] and data.raw[kind][name]
       if item then conceal(item) end
     end
@@ -95,23 +95,38 @@ local function apply()
     end
     return false
   end
-  for _, kind in ipairs{"lab", "assembling-machine", "inserter", "loader-1x1",
-                        "container", "logistic-container", "storage-tank", "mining-drill",
-                        "furnace","transport-belt","underground-belt","splitter",
-                        "locomotive","cargo-wagon","fluid-wagon"} do
+  for kind in pairs(defines.prototypes.entity) do
     for _, entity in pairs(data.raw[kind] or {}) do
       local target = entity.next_upgrade
       local old = archived(entity)
-      if old then entity.hidden_in_factoriopedia = true end
+      if old then conceal(entity) end
       if target and (old or archive.locked[target]
           or (data.raw[kind][target] and archived(data.raw[kind][target]))) then
         entity.next_upgrade = nil
       end
     end
   end
-  local retired = {}
+  local retired, used = {}, {}
+  for _, tech in pairs(data.raw.technology) do
+    for _, row in ipairs(tech.unit and tech.unit.ingredients or {}) do
+      used[row.name or row[1]] = true
+    end
+  end
+  local unused = {}
+  for id in pairs(archive.unused_inputs) do
+    local item = data.raw.item[id] or data.raw.tool[id]
+    local recipe = data.raw.recipe[id]
+    if item and item.hidden and recipe and recipe.hidden and not used[id] then
+      unused[id] = true
+      item.hidden_in_factoriopedia = true
+      recipe.hidden_in_factoriopedia = true
+      for _, prefix in ipairs{"upcycling-", "ufp_matterantimatter_"} do
+        retired[prefix..id] = true
+      end
+    end
+  end
   for name, recipe in pairs(data.raw.recipe) do
-    if archive.is_hidden(name, recipe) then
+    if retired[name] or archive.is_hidden(name, recipe) then
       retire(recipe)
       retired[name] = true
     else
@@ -123,12 +138,30 @@ local function apply()
     local effects = tech.effects or {}
     for i = #effects, 1, -1 do
       local effect = effects[i]
-      if effect.type == "unlock-recipe" and retired[effect.recipe] then
+      if (effect.type == "unlock-recipe" or effect.type == "change-recipe-productivity")
+          and retired[effect.recipe] then
         table.remove(effects, i)
       end
     end
     if archive.leaves[name] and #effects == 0 then
       tech.hidden, tech.enabled = true, false
+    end
+    -- Factorio validates a compatible laboratory even for disabled nodes.
+    -- Keep their IDs for saved research, trimming only obsolete ingredients.
+    if tech.unit and tech.unit.ingredients and (tech.hidden or tech.enabled == false) then
+      local packs = tech.unit.ingredients or {}
+      local original_size = #packs
+      for i = #packs, 1, -1 do
+        if archive.retired[packs[i].name or packs[i][1]] then table.remove(packs, i) end
+      end
+      if original_size > 0 and #packs == 0 then tech.unit.ingredients = {{"automation-science-pack", 1}} end
+    end
+  end
+  if settings.startup["rxr-prepare-labs"].value then return end
+  for _, lab in pairs(data.raw.lab) do
+    for i = #lab.inputs, 1, -1 do
+      local id = lab.inputs[i]
+      if archive.retired[id] or unused[id] then table.remove(lab.inputs, i) end
     end
   end
 end

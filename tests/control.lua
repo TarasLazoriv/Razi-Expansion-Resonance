@@ -7,6 +7,7 @@ local links = require("__razi-expansion-resonance__.prototypes.tech-links")
 local archive = require("__razi-expansion-resonance__.shared.archive")
 local guide = require("__razi-expansion-resonance__.scripts.guide")
 local migration = require("__razi-expansion-resonance__.scripts.migration")
+local test_science = require("science")
 
 -- Isolated test surfaces copy real planetary properties, never the recipe's
 -- required values. Supply one bill of materials and check actual products.
@@ -59,6 +60,12 @@ script.on_event(defines.events.on_tick, function()
                   ei=script.active_mods["exotic-space-industries-razi"],
                   uk=script.active_mods["razi-protocol-uk"] or false}
   local function check(ok, msg) if not ok then failures[#failures+1] = msg end end
+  if game.tick>0 then
+    local stock = game.create_surface("rxr-stock-check",{width=96,height=96})
+    stock.request_to_generate_chunks({0,0},1)
+    stock.force_generate_chunk_requests()
+    report.science = test_science(stock)
+  end
   check(not script.active_mods["razi-protocol-balance"] and not script.active_mods["razi-resonance-transfer"],
     "legacy add-on still active")
   if script.active_mods["rxr-ore-fixture"] then
@@ -95,6 +102,11 @@ script.on_event(defines.events.on_tick, function()
   check(not seen["planet-discovery-nexus"] and not seen["ei-black-hole"], "optional world gate")
   local lab_sets = {}
   for _, lab in pairs(prototypes.get_entity_filtered{{filter="type",type="lab"}}) do
+    if not settings.startup["rxr-prepare-labs"].value then
+      for _, pack in pairs(lab.lab_inputs or {}) do
+        check(not archive.retired[pack], "stale lab input "..lab.name.." "..pack)
+      end
+    end
     if not lab.hidden and not archive.locked[lab.name] then
       local allowed = {}
       for _, entry in pairs(lab.lab_inputs or {}) do allowed[entry] = true end
@@ -118,7 +130,7 @@ script.on_event(defines.events.on_tick, function()
     end
   end
   report.lab_combinations = tested
-  check(tested==188,"unexpected laboratory research count " .. tested)
+  check(tested==187,"unexpected laboratory research count " .. tested)
   report.bills = {}
   for i, p in ipairs(packs) do
     check(need[p] == expected[i], p .. " demand " .. tostring(need[p]))

@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.3
+Date: 2026-12-26
+  Important:
+    - Before opening an old save with packs in labs, enable Preserve legacy lab slots for one load. Save under a new name after the exchange, then turn the setting off and restart.
+  Changes:
+    - Leave Razi Protocol out of the dependency list. The integration still needs the Razi pack to play.
+    - Remove eight obsolete EI science packs from laboratories and archived research. Convert existing stock once when upgrading a save.
+    - Remove unusable synthesis bonuses, orphan data disks and equipment variants from the interface. Preserve placed machines and their contents.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.2
 Date: 2026-12-26
   Features:

@@ -1,17 +1,28 @@
--- Razi and EI both rewrite science and compatibility recipes in final fixes.
--- Apply the overlay once, after both. Keep the archive pass last so no unlock
--- added while remapping the tree can reactivate a retired recipe.
--- These used to run in the separate Expansion mod immediately before
--- Resonance. Preserve prototype IDs and that ordering on existing saves.
-require("prototypes.expansion.lab-icons")
-require("prototypes.expansion.metals")
-require("prototypes.recipes").apply()
-require("prototypes.tuning").apply()
-require("prototypes.machines").apply()
-require("prototypes.technology").apply()
-require("prototypes.consolidation").apply()
-require("prototypes.purified-ores").apply()
-require("prototypes.fluids").apply()
-require("prototypes.archive").apply()
-require("prototypes.presentation").apply()
-require("prototypes.verify").check()
+if not mods["razi-protocol"] then return end
+
+-- Razi 3.8.3 creates the Convergence tree and reconciles labs and fluids in
+-- final fixes. It then loads the mandatory Nexus vault as its last batch of
+-- prototypes. We need the settled recipes even if we run earlier alphabetically.
+local function finalize()
+  require("__razi-expansion-resonance__.prototypes.finalize")
+end
+if data.raw.technology["razi-convergence-ignition"] then
+  finalize()
+  return
+end
+
+-- Observe that registration only for the remaining part of this data stage.
+-- Forward both calling conventions and restore the original before adding
+-- our own prototypes. Never rewrite Razi or Nexus tables to force load order.
+local extend, done = data.extend, false
+local function register(self, list)
+  local result = extend(self, list)
+  if not done and data.raw["item-subgroup"]["nexus-bosses-glyphs"]
+      and data.raw.technology["razi-convergence-ignition"] then
+    done = true
+    if data.extend == register then data.extend = extend end
+    finalize()
+  end
+  return result
+end
+data.extend = register

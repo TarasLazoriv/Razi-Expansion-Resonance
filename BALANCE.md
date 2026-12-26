@@ -1,6 +1,25 @@
-# Resonance 0.1.2 · Production notes
+# Resonance 0.1.3 · Production notes
 
-Reference profile · Factorio 2.1.28, Razi Protocol 3.8.3, Resonance 0.1.2, Exotic Space Industries Razi 1.1.12. Figures assume normal quality, standard cost, no modules or beacons and full power. The comparisons include native productivity where indicated. They measure direct ingredients. Shipping, heating, mining, research bonuses and by-product recovery depend on the factory.
+Reference profile · Factorio 2.1.28, Razi Protocol 3.8.3, Resonance 0.1.3, Exotic Space Industries Razi 1.1.12. Figures assume normal quality, standard cost, no modules or beacons and full power. The comparisons include native productivity where indicated. They measure direct ingredients. Shipping, heating, mining, research bonuses and by-product recovery depend on the factory.
+
+## Retired science
+
+Eight EI packs no longer have a research consumer. The exchange runs once per save. Follow the [lab upgrade steps](README.md) before loading an existing map. Fractions carry across inventories and stacks of the same force, surface, pack and quality. Each total rounds to the nearest whole item, with halves rounded up. The exchange never awards biological samples, quantum references or final certification stock.
+
+| Retired pack | Old → new | Replacement | Reason |
+| --- | ---: | --- | --- |
+| Dark age | 9 → 5 | Automation | Nine plate equivalents for five cards, including the core |
+| Steam age | 5 → 2 | Logistics | A steam pack takes 1.75 plate equivalents. The green card needs a circuit, a gear and a blank card |
+| Computer | 1 → 1 | Chemical | Both consume one advanced circuit per pack |
+| Advanced computer | 2 → 1 | Engineering | Credits simulation data and part of an electric engine against an engineering batch |
+| Fusion quantum | 5 → 1 | Production | The neutron container is normally returned. Credit the remaining fusion and simulation data |
+| Imersite quantum | 10 → 1 | Advanced tech card | Ten imersium plates per batch. The replacement also requires batteries and a robot frame |
+| Matter quantum | 10 → 1 | Matter tech card | Restores the card in the original batch |
+| Exotic | 1 → 1 | Utility | Late components earn a standard late card without bypassing certification |
+
+The dark age rate counts only standard plates. Two old packs cost one iron and one copper plate. Five blank cards cost two iron plates and one copper plate in wire. One automation core costs three iron and three copper plates. The other rates are balance choices for unequal bills, without module or productivity bonuses. Research progress stays separate.
+
+The default archive removes obsolete inputs from every lab, including derived variants. Four other inputs are dropped only when K2SO or Razi already hide the item and recipe and no technology uses the item. This rule never pays out for a third-party pack. Scripted items such as planetary samples, drones and the alien resonance pack still have uses outside the technology tree.
 
 ## Planning the route
 
@@ -111,6 +130,27 @@ The table uses standard casting without pickling. Gold and platinum benefit from
 - Run the Q line for an hour with real logistics. Track samples lost during restarts, material waiting in cargo and the share of time growers are starved.
 - Compare one complete shipment of conventional and Resonance electronics with the modules, power and shipping available at that point in the campaign.
 - On a copy of a late save, verify the zero-gravity lab, certification, ignition and victory. Repeat with previously completed ignition. Check co-op force changes and inspect the guide at different UI scales.
+
+## Очищення у 0.1.3
+
+Перед оновленням старої карти перегляньте [порядок перенесення запасів](README.md#українською). Старі пакети в лабораторіях можна обміняти, лише поки в них збережені відповідні слоти.
+
+У контрольній збірці з Razi Protocol 3.8.3 перевірено 45 типів лабораторій. Під час перенесення вони зберігають 95 слотів для восьми старих пакетів EI. Після вимкнення параметра таких слотів немає. Усі 187 доступних досліджень EI та Resonance мають сумісну лабораторію. Вартість обов’язкової гілки W, G, Q і H збереглася.
+
+Перевірка охопила 25 322 ефекти технологій із посиланнями на рецепти, 121 прихований предмет і 115 прихованих прототипів споруд та обладнання. Це загальні числа з попередніми змінами й похідними варіантами. Тести перевіряють видимість у Факторіопедії, зв’язки поліпшення, виробництво та споживання вилучених предметів.
+
+| Що перевірено | Рішення |
+| --- | --- |
+| Старі пакети EI | Прибрано 8 видів із лабораторій та з вимог 7 прихованих технологій. «Темна доба» й надалі відкриває кар’єр за 25 червоних пакетів. |
+| Інші приховані пакети | Базову картку Krastorio, два пакети Енея й старий пакет Лінокса прибираємо зі слотів лише за відсутності досліджень і за умови, що збірка вже приховала і предмет, і рецепт. |
+| Диски Void Processing | Приховано 9 дисків, які втратили призначення після закриття синтезу. Вилучено пов’язані бонуси продуктивності. |
+| Частини ракет EI | Прибрано окрему технологію, два способи виготовлення та синтетичну копію. Справжні частини ракет і запуск супутників збережено. |
+| Насос Геї, удосконалений соленоїд матриці та ракетне паливо EI | Razi уже закрив їхнє виробництво. Приховано залишкові записи предметів, будівель і похідних рецептів. |
+| Копії обладнання | Приховано похідні варіанти застарілого обладнання та радіостанцій. Забрано несумісні зв’язки поліпшення. Поставлені споруди залишаються на карті. |
+| Предмети зі скриптовою дією | Збережено дронів, планетарні проби для воріт, інопланетні резонансні пакети для термінала, відходи реактора й об’єкти для ремонту на Геї. |
+| Виробництво на старій базі | Закриті від нового будівництва металообробні машини та повітрообробники зберігають робочі рецепти. Доступна утилізація старого обладнання. |
+
+За звичайними рецептами 9 пакетів темної доби коштують стільки ж металу, скільки 5 червоних. Для парової доби прийнято 5 старих за 2 зелених. [Усі вісім коефіцієнтів](#retired-science) застосовуються один раз. Дробові залишки враховуються окремо для кожної команди, поверхні, якості й типу пакета. Схеми, сигнали комбінаторів і персональні запити на доставку слід перевірити вручну.
 
 ## Заміни обладнання
 

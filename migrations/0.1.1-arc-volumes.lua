@@ -1,6 +1,7 @@
 -- Includes first-time installs and upgrades from 0.1.0. Already migrated
 -- stocks have a different ID, so they never get divided again. A rename alone would
 -- multiply metal reserves by ten. Work on entire pipe networks, not tiles.
+if not script.active_mods["razi-protocol"] then return end
 local melts = require("shared.fluids").melts
 local types = {"pipe","pipe-to-ground","storage-tank","pump","fluid-wagon","assembling-machine",
                "furnace","mining-drill","boiler","generator","infinity-pipe"}

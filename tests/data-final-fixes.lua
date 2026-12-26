@@ -298,6 +298,59 @@ end
 log("[rxr-check] Early steel, terminal fallback, recycling and productivity checks passed")
 
 local archive = require("__razi-expansion-resonance__.shared.archive")
+local preparing = settings.startup["rxr-prepare-labs"].value
+local specs, labs, slots, locked, entities, effects = 0, 0, 0, 0, 0, 0
+local science = {}
+for name, tech in pairs(raw.technology) do
+  for _, row in pairs(tech.unit and tech.unit.ingredients or {}) do
+    local id = row.name or row[1]
+    assert(not archive.retired[id], name.." still requests "..id)
+    if not tech.hidden and tech.enabled ~= false then science[id] = true end
+  end
+  for _, effect in pairs(tech.effects or {}) do
+    if effect.recipe then
+      effects = effects+1
+      assert(not archive.hidden[effect.recipe], name.." still references "..effect.recipe)
+    end
+  end
+end
+for id, rule in pairs(archive.retired) do
+  specs = specs + 1
+  local target = raw.item[rule.target] or raw.tool[rule.target]
+  assert(target and science[rule.target] and not target.hidden, "bad stock exchange "..id)
+  assert(rule.take >= rule.give and rule.give > 0)
+end
+assert(specs == 8)
+for id, lab in pairs(raw.lab) do
+  labs = labs+1
+  assert(#lab.inputs>0, "empty lab "..id)
+  for _, pack in ipairs(lab.inputs) do
+    if archive.retired[pack] then slots = slots+1 end
+    if not preparing then
+      assert(not archive.locked[pack], id.." still accepts "..pack)
+      if archive.unused_inputs[pack] then
+        assert(science[pack] or not (raw.item[pack] or raw.tool[pack]).hidden,id.." hidden slot "..pack)
+      end
+    end
+  end
+end
+assert((preparing and slots>0) or (not preparing and slots==0))
+for kind, group in pairs(raw) do
+  for name, p in pairs(group) do
+    if archive.locked[name] and defines.prototypes.item[kind] then
+      assert(p.hidden and p.hidden_in_factoriopedia, "visible item "..kind.." "..name.." "..tostring(p.hidden).." "..tostring(p.hidden_in_factoriopedia))
+      locked = locked+1
+    elseif defines.prototypes.entity[kind] and (archive.locked[name] or (p.minable and archive.locked[p.minable.result])) then
+      assert(p.hidden and p.hidden_in_factoriopedia and not p.next_upgrade, "visible building "..name)
+      entities = entities+1
+    end
+    assert(not archive.locked[p.next_upgrade], "stale upgrade "..name)
+  end
+end
+for _, id in ipairs{"ei-alien-resonance-pack","ei-drone","ei-planet-sample-gaia","ei-nuclear-waste"} do
+  assert(not raw.item[id].hidden, "scripted item hidden "..id)
+end
+log("[rxr-check] Archive: labs="..labs.." obsolete slots="..slots.." items="..locked.." entities="..entities.." effects="..effects)
 local merged = 0
 for name in pairs(archive.consolidated) do
   assert(raw.recipe[name].hidden and raw.recipe[name].enabled == false, "active duplicate " .. name)

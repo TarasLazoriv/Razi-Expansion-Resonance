@@ -43,6 +43,7 @@ def check():
     assert name == 'razi-expansion-resonance' and meta['title'] == 'Razi Expansion - Resonance'
     assert {p.name for p in (ROOT/'locale').iterdir() if p.is_dir()} == languages
     assert len(recipes) == 16
+    assert not any(re.search(r'(?<![\w-])razi-protocol(?![\w-])', d) for d in meta['dependencies'])
     assert [d for d in meta['dependencies'] if 'razi-protocol-balance' in d] == ['! razi-protocol-balance']
     assert (ROOT/'changelog.txt').read_text(encoding='utf8').splitlines()[1] == 'Version: '+version
     for path in files():
@@ -114,7 +115,7 @@ def check():
 
 
 def files():
-    for fixed in ('info.json','control.lua','data.lua','data-final-fixes.lua','thumbnail.png','changelog.txt'):
+    for fixed in ('info.json','settings.lua','control.lua','data.lua','data-final-fixes.lua','thumbnail.png','changelog.txt'):
         yield ROOT/fixed
     for directory,ext in [('locale','.cfg'),('prototypes','.lua'),('scripts','.lua'),('shared','.lua'),
                           ('graphics','.png'),('migrations','.json'),('migrations','.lua')]:

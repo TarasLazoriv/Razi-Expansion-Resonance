@@ -29,7 +29,7 @@ local function check()
     end
   end
   for name, node in pairs(t) do
-    if not node.hidden and node.enabled ~= false and node.unit then
+    if node.unit then
       for _, p in ipairs(node.unit.ingredients or {}) do
         local id = p.name or p[1]
         assert(not archive.retired[id], "Resonance: " .. name .. " still consumes " .. id)
