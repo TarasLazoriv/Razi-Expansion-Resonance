@@ -72,6 +72,18 @@ Use `--legacy-ore` to create a pre-Resonance save with ore, quality stacks, filt
 
 Use `--production` for 11,010 ticks of powered machine tests. The helper provides ingredients and power, enables the recipes in the disposable world and copies planetary properties. It checks all 67 transferred jobs for assignment and 92 machine/recipe combinations for output, including six shared melts and legacy equipment. For 14 foundry recipes it supplies two batches of ingredients and requires output for three to verify the built-in +50% productivity. These checks isolate crafting and furnace selection. They do not simulate a supply network or planetary hazards.
 
+### Optional recovery for a specific save
+
+If draining the old arc machines would disrupt a running factory, `tools/transfer.py` can make a private, one-time transfer mod for **one unchanged save**. Run it while the installed profile still matches the old save. The tool copies the profile and map to a disposable folder, measures the melt in player-owned machines and networks, and benchmarks the same save with the two new ZIPs. It exports a helper only after the measured metal totals match. It never writes to the original save or the game's mod directory.
+
+```powershell
+python tools/transfer.py --game "D:/Games/Steam/steamapps/common/Factorio" --save "C:/path/to/old-save.zip" --expansion ../razi-protocol-balance_0.1.14.zip --resonance dist/razi-expansion-resonance_0.1.1.zip --out ../private-transfer
+```
+
+Keep that helper private. It contains a map seed, tick, entity locations and amounts. Enable it together with both new mods, open a copy of the original save, and check for the transfer message. Save in a new slot and disable the helper. If the message is missing, keep the original and check that the helper matches the selected save. A later save requires a new measurement.
+
+### Mod architecture and assets
+
 The four recipe categories and new prototypes are registered in `data.lua`. The final-fixes pass reconciles balance, machine categories, research and retired recipes after the parent mods. Shared unlock and archive definitions also drive force migrations. The guide reads research on demand without scanning the factory every tick.
 
 The committed PNGs are ready to use. To regenerate the artwork, run `python tools/icons.py` with Pillow and `node tools/machine_art.cjs` with Sharp. Review the supported languages of the parent Razi Protocol before each release. Include its built-in and officially listed translation locales except Russian. The English files are the source for translations.
