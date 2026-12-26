@@ -1,0 +1,101 @@
+"""Run Windows Factorio in a disposable directory, with a copy of the installation profile."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import zipfile
+
+repo = Path(__file__).resolve().parents[1]
+info = json.loads((repo / "info.json").read_bytes())
+name, version = info["name"], info["version"]
+probe = "rxr-runtime-tests"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--game", required=True, type=Path, help="Factorio install directory")
+parser.add_argument("--profile", type=Path, default=Path(os.environ.get("APPDATA", "."))/"Factorio")
+parser.add_argument("--save", type=Path, help="Save ZIP to copy, defaults to newest")
+parser.add_argument("--no-uk", action="store_true", help="Disable razi-protocol-uk in the isolated copy")
+parser.add_argument("--zip", type=Path, help="Test the packaged ZIP instead of source")
+parser.add_argument("--fresh", action="store_true", help="Create a new map in the temporary profile first")
+args = parser.parse_args()
+
+
+def test(root):
+    source = args.profile / "mods"
+    mods, wd, config, binary = root/"mods", root/"user", root/"config", root/"bin/x64"
+    for p in (mods, wd, config, binary):
+        p.mkdir(parents=True)
+    for f in ("factorio.exe", "steam_api64.dll"):
+        if (args.game/"bin/x64"/f).is_file():
+            shutil.copyfile(args.game/"bin/x64"/f, binary/f)
+    (root/"config-path.cfg").write_text("config-path="+config.as_posix()+"\nuse-system-read-write-data-directories=false\n")
+    cfg = config/"config.ini"
+    cfg.write_text("[path]\nread-data="+(args.game/"data").resolve().as_posix()+"\nwrite-data="+wd.as_posix()+
+                   "\n[general]\nlocale="+("en" if args.no_uk else "uk")+"\n", encoding="utf-8")
+    state = json.loads((source/"mod-list.json").read_bytes())
+    state["mods"] = [m for m in state["mods"] if m["name"] not in (name, probe)]
+    for m in state["mods"]:
+        if m["name"] == "razi-protocol-ru" or args.no_uk and m["name"] == "razi-protocol-uk":
+            m["enabled"] = False
+    active = {m["name"] for m in state["mods"] if m["enabled"]}
+    print(f"Copying active mods for {len(active)} enabled entries", flush=True)
+    for p in source.glob("*.zip"):
+        if p.stem.rsplit("_", 1)[0] in active:
+            shutil.copyfile(p, mods/p.name)
+    if (source/"mod-settings.dat").is_file():
+        shutil.copyfile(source/"mod-settings.dat", mods/"mod-settings.dat")
+    if args.zip:
+        shutil.copyfile(args.zip, mods/f"{name}_{version}.zip")
+    else:
+        addon = mods/f"{name}_{version}"
+        addon.mkdir()
+        for p in repo.iterdir():
+            if p.is_file() and p.suffix in {".json", ".lua", ".png", ".txt"}:
+                shutil.copyfile(p, addon/p.name)
+            elif p.name in {"locale", "prototypes", "migrations", "shared", "scripts", "graphics"}:
+                shutil.copytree(p, addon/p.name)
+    helper = mods/(probe+"_0.0.1")
+    helper.mkdir()
+    (helper/"info.json").write_text(json.dumps(dict(name=probe, version="0.0.1", author="Test", title="RXR checks",
+                                                 factorio_version="2.1", dependencies=[name])))
+    for f in (repo/"tests").glob("*.lua"):
+        shutil.copyfile(f, helper/f.name)
+    state["mods"].extend(dict(name=n, enabled=True) for n in (name, probe))
+    (mods/"mod-list.json").write_text(json.dumps(state))
+    command = [binary/"factorio.exe", "--config", cfg, "--mod-directory", mods]
+    def run(argv):
+        p = subprocess.run(command+argv, cwd=root, capture_output=True, timeout=750,
+                           env=dict(os.environ, SteamAppId="427520", SteamGameId="427520"),
+                           creationflags=subprocess.CREATE_NO_WINDOW)
+        logpath = wd/"factorio-current.log"
+        log = logpath.read_text(encoding="utf-8", errors="replace") if logpath.exists() else ""
+        notes = [l for l in log.splitlines() if "[rxr-check]" in l or "Loading mod "+name+" " in l]
+        print("\n".join(notes[-12:]), flush=True)
+        if p.returncode:
+            print(log[-2300:] or (p.stdout+p.stderr).decode("utf-8", errors="replace")[-2300:])
+            raise SystemExit(p.returncode)
+        return log
+
+    save = root/"test-save.zip"
+    if args.fresh:
+        print("Creating a new isolated map", flush=True)
+        run(["--create", save, "--map-gen-seed", "482967"])
+    else:
+        shutil.copyfile(args.save or max((args.profile/"saves").glob("*.zip"), key=lambda f: f.stat().st_mtime), save)
+    print("Testing copied profile and map", flush=True)
+    log = run(["--benchmark", save, "--benchmark-ticks", "5", "--benchmark-runs", "1"])
+    report = wd/"script-output"/"rxr.json"
+    if not report.exists():
+        raise RuntimeError(log[-1900:])
+    result = json.loads(report.read_bytes())
+    print(json.dumps(result, indent=2))
+    if result["failures"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="factorio-rxr-") as folder:
+        test(Path(folder))
+    assert not Path(folder).exists()

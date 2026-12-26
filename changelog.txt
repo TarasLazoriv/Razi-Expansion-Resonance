@@ -1,0 +1,12 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.1.0
+Date: 2026-12-26
+  Features:
+    - Integrate Gaia and Exotic Space Industries into Razi Protocol's Convergence.
+    - Add two animated machines, five technologies, sixteen recipes and a supply guide.
+    - Consolidate science into four packs. Keep the alien terminal and black hole megastructure.
+  Balancing:
+    - Rebalance ore processing, steel, casting, scrap and the first matter stabilizer.
+    - Retire duplicate machinery and generated recipes that bypass the progression.
+  Translation:
+    - Include English and Ukrainian strings, independent of the separate translation pack.

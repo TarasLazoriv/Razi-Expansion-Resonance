@@ -1,0 +1,144 @@
+-- Apply the economic changes after Razi has reconciled EI, 248k and K2.
+-- Keep the actual products, probabilities and fluid port assignments from that pass.
+local M = {}
+
+local W = "ei-electricity-age-tech"
+local G = "ei-alien-computer-age-tech"
+local Q = "ei-quantum-age-tech"
+local H = "ei-black-hole-exotic-age-tech"
+
+local function protect(name)
+  local recipe = assert(data.raw.recipe[name], "[Resonance] Missing recipe " .. name)
+  -- Cover both productivity modules and built-in productivity.
+  recipe.allow_productivity = false
+  recipe.maximum_productivity = 0
+  return recipe
+end
+
+-- Look up ingredients and products by name rather than relying on the order
+-- in which compatibility patches append or sort them.
+local function amounts(recipe, field, wanted)
+  local rows = table.deepcopy(recipe[field])
+  for _, row in ipairs(rows) do
+    local amount = wanted[row.name]
+    assert(amount and row.amount and not row.amount_min and not row.amount_max,
+      "[Resonance] Unexpected " .. field .. " in " .. recipe.name .. " (" .. row.name .. ")")
+    row.amount = amount
+    wanted[row.name] = nil
+  end
+  local missing = next(wanted)
+  if missing then
+    error("[Resonance] " .. recipe.name .. " missing " .. field .. " entry " .. missing)
+  end
+  recipe[field] = rows
+end
+
+local function balance(name, seconds, ingredients, results)
+  local recipe = protect(name)
+  if seconds then recipe.energy_required = seconds end
+  if ingredients then amounts(recipe, "ingredients", ingredients) end
+  if results then amounts(recipe, "results", results) end
+  return recipe
+end
+
+local function item(name, amount)
+  return {type = "item", name = name, amount = amount}
+end
+
+local function metallurgy()
+  for _, metal in ipairs({"iron", "copper"}) do
+    local pure = "ei-pure-" .. metal
+    local molten = "ei-molten-" .. metal
+    balance("ei-" .. metal .. "-chunk-purifier", 2,
+      {[metal .. "-ore"] = 10, water = 10}, {[pure] = 5, ["ei-dirty-water"] = 10})
+    balance("ei-" .. metal .. "-ingot-pure-smelting", 3.2, {[pure] = 1}, {[metal .. "-plate"] = 1})
+    balance(molten .. "-pure-ore", 0.25, {[pure] = 1}, {[molten] = 20})
+  end
+
+  for _, metal in ipairs({"gold", "lead"}) do
+    local molten = "ei-molten-" .. metal
+    balance(molten .. "-pure-ore", 0.75, {["ei-pure-" .. metal] = 3}, {[molten] = 20})
+    balance(molten .. "-plate", 0.75, {[metal .. "-plate"] = 3}, {[molten] = 10})
+    protect("fu_" .. metal .. "_plate")
+  end
+
+  balance("ei-steel-blend", 4, {["ei-crushed-iron"] = 40, ["ei-crushed-coke"] = 8}, {["ei-steel-blend"] = 1})
+  balance("ei-steel-plate", 32, {["ei-steel-blend"] = 1}, {["steel-plate"] = 10})
+  balance("ei-molten-steel-mix", 4,
+    {["ei-molten-iron"] = 30, ["ei-crushed-coke"] = 2}, {["ei-molten-steel"] = 20})
+  balance("ei-molten-steel-oxygen", 4,
+    {["ei-molten-iron"] = 40, ["kr-oxygen"] = 40, coal = 2}, {["ei-molten-steel"] = 30})
+
+  for _, metal in ipairs({"iron", "copper", "steel"}) do
+    local molten = "ei-molten-" .. metal
+    balance(molten .. "-mechanical-parts", nil,
+      {["ei-" .. metal .. "-mechanical-parts"] = 1}, {[molten] = 4})
+  end
+  balance("ei-iron-stick-to-iron-parts", nil, {["iron-stick"] = 4}, {["ei-iron-mechanical-parts"] = 1})
+  balance("ei-gear-to-plates", nil, {["iron-gear-wheel"] = 4}, {["iron-plate"] = 1})
+  balance("ei-cable-to-copper-parts", nil, {["copper-cable"] = 4}, {["ei-copper-mechanical-parts"] = 1})
+end
+
+local function science()
+  balance(W, 18, {["electronic-circuit"] = 3, ["engine-unit"] = 2, ["ei-steel-mechanical-parts"] = 3}, {[W] = 5})
+
+  local g = balance(G, 12, {["ei-alien-resin"] = 10, ["ei-energy-crystal"] = 1, ["ei-cryoflux"] = 100}, {[G] = 10})
+  table.insert(g.ingredients, item("ei-simulation-data", 8))
+  g.category = nil
+  g.categories = {"chemistry"}
+  g.surface_conditions = {
+    {property = "pressure", min = 2000, max = 2000},
+    {property = "solar-power", max = 0}
+  }
+
+  local q = balance(Q, 24, {
+    ["ei-simulation-data"] = 20, ["space-science-pack"] = 3,
+    ["ei-high-energy-crystal"] = 2, ["ei-computing-unit"] = 1
+  }, {[Q] = 8})
+  table.insert(q.ingredients, item("rxr-matrix", 1))
+
+  local h = balance(H, 120,
+    {["ei-clean-plating"] = 20, ["ei-simulation-data"] = 40, ["promethium-asteroid-chunk"] = 1}, {[H] = 2})
+  table.insert(h.ingredients, item("ei-high-tech-parts", 2))
+  table.insert(h.ingredients, item("ei-fusion-drive", 1))
+  table.insert(h.ingredients, item("deep-space-tech-card", 1))
+
+  for _, name in ipairs({W, G, Q, H}) do
+    local pack = assert(data.raw.item[name] or data.raw.tool[name], "[Resonance] Missing science pack " .. name)
+    local recipe = data.raw.recipe[name]
+    recipe.auto_recycle = false
+    recipe.allow_quality = false
+    for _, prototype in ipairs({pack, recipe}) do
+      prototype.localised_name = {"item-name." .. name}
+      prototype.localised_description = {"item-description." .. name}
+    end
+  end
+  local technology = assert(data.raw.technology[G], "[Resonance] Missing technology " .. G)
+  technology.localised_name = {"technology-name." .. G}
+  technology.localised_description = {"technology-description." .. G}
+end
+
+function M.apply()
+  metallurgy()
+  science()
+  -- The first stabilizer has to be craftable before the first exotic assembly.
+  local stabilizer = balance("ei-matter-stabilizer", 4, nil, {["ei-matter-stabilizer"] = 1})
+  stabilizer.ingredients = {
+    item("ei-advanced-motor", 10), item("ei-plasma-cube", 8), item("ei-eu-circuit", 8),
+    item("ei-carbon-structure", 20), item("ei-odd-plating", 20)
+  }
+  balance("ei-resonance-data", 30)
+  for _, name in ipairs({
+    "ei-crushed-copper", "ei-burner-quarry", "ei-ceramic", "ei-advanced-semiconductor",
+    "ei-advanced-motor", "ei-computing-unit", "ei-high-energy-crystal",
+    "ei-crushed-iron", "ei-crushed-coke", "ei-crushed-iron-mechanical-parts", "ei-crushed-gold",
+    "ei-advanced-semiconductor-monosilicon", "ei-high-tech-parts", "ei-fusion-drive",
+    "ei-alien-resonance-pack", "ei-exotic-matter", "ei-crushed-promethium-asteroid-chunk",
+    "ei-cast-gold-ingot", "ei-cast-lead-ingot", "ei-cast-copper-ingot",
+    "ei-cast-iron-ingot", "ei-cast-steel-ingot"
+  }) do
+    protect(name)
+  end
+end
+
+return M

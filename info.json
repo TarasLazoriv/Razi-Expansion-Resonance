@@ -1,0 +1,26 @@
+{
+  "name": "razi-expansion-resonance",
+  "version": "0.1.0",
+  "title": "Razi Expansion - Resonance",
+  "author": "Taras Lazoriv",
+  "factorio_version": "2.1",
+  "homepage": "https://github.com/TarasLazoriv/Razi-Expansion-Resonance",
+  "description": "Connect Exotic Space Industries to Razi Protocol through Gaia, four research packs, manufacturing contracts and the final Convergence test. Requires Razi Protocol - Expansion.",
+  "dependencies": [
+    "base >= 2.1.25",
+    "space-age",
+    "razi-protocol >= 3.8.3",
+    "razi-protocol-balance >= 0.1.13",
+    "exotic-space-industries-razi >= 1.1.11",
+    "Krastorio2 >= 2.1.4",
+    "Krastorio2-spaced-out >= 2.0.19",
+    "248k-Redux >= 2.1.55",
+    "lignumis >= 2.13.3",
+    "planet-muluna >= 2.9.21",
+    "(?) usnr",
+    "(?) ufpFixed",
+    "(?) Voidcraft",
+    "(?) VoidProcessing-Updated",
+    "(?) razi-protocol-uk"
+  ]
+}

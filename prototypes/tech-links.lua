@@ -1,0 +1,36 @@
+-- Kept free of data-stage globals so migrations can use the exact same mapping.
+return {
+  merged = {
+    ["ei-burner-assembler"] = "ei-dark-age",
+    ["ei-steam-assembler"] = "ei-steam-power",
+    ["ei-steam-inserter"] = "ei-steam-power",
+  },
+  -- Complete list of intended unlocks for each reassigned or added recipe.
+  unlocks = {
+    ["ei-steel-blend"] = {"ei-steam-crusher"},
+    ["ei-steel-plate"] = {"ei-steam-crusher"},
+    ["ei-crushed-copper"] = {"ei-crusher"},
+    ["ei-burner-quarry"] = {"ei-dark-age"},
+    ["ei-ceramic"] = {"ei-steam-age"},
+    ["ei-advanced-semiconductor"] = {"ei-waver-factory"},
+    ["ei-advanced-motor"] = {"ei-cryodust"},
+    ["ei-crushed-coke"] = {"ei-steam-crusher", "ei-nano-factory"},
+    ["ei-high-tech-parts"] = {"ei-exotic-age"},
+    ["rxr-packager"] = {"rxr-packaging"},
+    ["rxr-processor"] = {"rxr-packaging"},
+    ["rxr-wire"] = {"rxr-packaging"},
+    ["rxr-matrix-bench"] = {"rxr-resonance"},
+    ["rxr-matrix"] = {"rxr-resonance"},
+    ["rxr-reseed"] = {"ei-resonance-synthesizer"},
+    ["rxr-seed"] = {"ei-bio-chamber"},
+    ["rxr-nucleation"] = {"ei-high-energy-crystal"},
+    ["rxr-crystal"] = {"ei-grower"},
+    ["rxr-sim-batch"] = {"ei-advanced-computer-age-tech"},
+    ["rxr-report"] = {"ei-data-center"},
+    ["rxr-magnet"] = {"rxr-magnetics"},
+    ["rxr-ecu"] = {"rxr-control"},
+    ["rxr-conductor"] = {"rxr-control"},
+    ["rxr-field"] = {"ei-black-hole"},
+    ["rxr-final"] = {"rxr-certification"},
+  },
+}
