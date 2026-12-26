@@ -1,5 +1,6 @@
 """Run Windows Factorio in a disposable directory, with a copy of the installation profile."""
 import argparse
+import gzip
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--game", required=True, type=Path, help="Factorio install directory")
 parser.add_argument("--profile", type=Path, default=Path(os.environ.get("APPDATA", "."))/"Factorio")
 parser.add_argument("--save", type=Path, help="Save ZIP to copy, defaults to newest")
+parser.add_argument("--route", type=Path, help="Trace progression on a save copy and write a compressed prototype and research report")
 parser.add_argument("--no-uk", action="store_true", help="Disable razi-protocol-uk in the isolated copy")
 parser.add_argument("--zip", type=Path, help="Test the packaged ZIP instead of source")
 parser.add_argument("--expansion", type=Path, help="Standalone Expansion for the first pass of a migration test")
@@ -28,6 +30,8 @@ parser.add_argument("--production", action="store_true", help="Simulate full bat
 parser.add_argument("--prepare-labs", action="store_true", help="Keep the old lab layout for the stock exchange test")
 parser.add_argument("--seed", default="482967", type=int, help="Map seed for --fresh")
 args = parser.parse_args()
+if args.route and (not args.save or args.fresh or args.legacy_ore or args.production or args.compare_split):
+    parser.error("--route requires --save and runs separately from other simulations")
 if args.legacy_ore and args.fresh:
     parser.error("--legacy-ore already creates its own test save")
 if args.legacy_ore and args.save and args.previous_zip:
@@ -89,7 +93,10 @@ def test(root):
     helper.mkdir()
     (helper/"info.json").write_text(json.dumps(dict(name=probe, version="0.0.1", author="Test", title="RXR checks",
                                                  factorio_version="2.1", dependencies=[name,"razi-protocol"])))
-    if args.compare_split:
+    if args.route:
+        shutil.copyfile(repo/"tests/route-control.lua",helper/"control.lua")
+        shutil.copyfile(repo/"tests/route-data.lua",helper/"data-final-fixes.lua")
+    elif args.compare_split:
         shutil.copyfile(repo/"tests/compare.lua",helper/"control.lua")
     else:
         # Only the disposable probe sets this. Leave the profile and distribution untouched.
@@ -144,6 +151,23 @@ def test(root):
     else:
         shutil.copyfile(args.save or max((args.profile/"saves").glob("*.zip"), key=lambda f: f.stat().st_mtime), save)
     print("Testing copied profile and map", flush=True)
+    if args.route:
+        log = run(["--benchmark",save,"--benchmark-ticks","1100","--benchmark-runs","1"])
+        data = {k:{} for k in "BIPRTCW"}
+        for line in log.splitlines():
+            if "RXDATA|" in line:
+                key,n,body=line.split("RXDATA|",1)[1].split("|",2)
+                data[key][n] = json.loads(body)
+        print({k:len(v) for k,v in data.items()})
+        route=json.loads((wd/"script-output/route.json").read_bytes())
+        data["run"]=route
+        args.route.parent.mkdir(exist_ok=True,parents=True)
+        with gzip.open(args.route,"wt",encoding="utf8") as f:
+            json.dump(data,f,separators=(",",":"))
+        print({k:len(v) if isinstance(v,(dict,list)) else v for k,v in route.items()})
+        if not route["ignition"] or route["blocked"] or route["skipped"]:
+            raise SystemExit(1)
+        return
     if args.compare_split:
         def snapshot(split):
             target = wd/"script-output/compare.json"

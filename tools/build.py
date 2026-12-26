@@ -138,6 +138,8 @@ def build(folder):
     with ZipFile(target) as z:
         assert not z.testzip()
         assert json.loads(z.read(prefix+'/info.json')) == meta
+        assert z.namelist().count(prefix+'/thumbnail.png') == 1
+        assert z.read(prefix+'/thumbnail.png') == (ROOT/'thumbnail.png').read_bytes()
         assert all(n.startswith(prefix+'/') and '/ru/' not in n for n in z.namelist())
         print(f'{len(z.namelist())} files in {target}')
     print('SHA256',hashlib.sha256(target.read_bytes()).hexdigest())

@@ -1,28 +1,65 @@
 # Razi Expansion - Resonance
 
-![Resonance](thumbnail.png)
+<img src="thumbnail.png" width="120" height="120" align="right" alt="Resonance">
 
-A Factorio 2.1 add-on for Razi Protocol with Space Age. All ore processing lines and equipment changes from Razi Protocol - Expansion are included. Build a semiconductor line on Nauvis, recover alien technology on Gaia and turn resonance data into reference matrices for quantum research and Convergence.
+**Factorio 2.1 · Space Age · Razi Protocol · v0.1.3**
 
-**Before opening an existing save with 0.1.3**, check whether any laboratories still hold obsolete EI packs. Factorio removes the contents of deleted input slots before a script can exchange them. If unsure, follow these steps.
+[Install or upgrade](#install-or-upgrade) · [Research](#research-on-gaia) · [Progression checks](PROGRESSION.md) · [Українською](docs/mod-page.uk.md)
 
-1. Keep the original save. Enable **Resonance · Preserve legacy lab slots for one load** under Mod settings → Startup and restart.
-2. Open the original with the current mods. The exchange runs once. Save under a new name.
-3. Disable the setting, restart, and load the new save. Leave the setting off for new games. If you missed step 1, repeat the process from the untouched original.
+**One ore line, two casting options.** Feed a 248k caster today and connect a Space Age foundry to the same pipe later. On the full Razi Protocol profile, a line that averages 200 iron plates per 100 ore can produce 300 after that single change.
 
-**Version 0.1.3 is a single ZIP.** When upgrading from Resonance 0.1.1 with Expansion 0.1.14, disable the separate `razi-protocol-balance` and `razi-resonance-transfer` mods. Enable only Resonance alongside the Razi pack. The fluid scale is unchanged.
+Resonance brings Exotic Space Industries into Razi Protocol’s production and research trees. Start with machinery you already have on Nauvis. Later, build a research outpost on Gaia and ship its reference matrices to factories across the galaxy.
 
-**Only for saves from before 0.1.1**, drain the old arc furnace and caster buffers for tin, gold, molybdenum and platinum. Also drain iron and copper on a first install. Store excess in tanks. The volume of 100-unit arc fluids is divided by ten during conversion. Existing 0.1.0 iron and copper and all native foundry stocks keep their volume. [Migration checklist in Ukrainian](FLUIDS.md#оновлення-збереження).
+> [!IMPORTANT]
+> **Upgrading an existing factory?** Keep an untouched save. If old Exotic Industries science packs are still in labs, [preserve the old slots for the first load](#moving-an-existing-save) so the mod can exchange their contents.
 
-[Українською](#українською) · [Development and verification](#development-and-verification)
+## Follow the metal
 
-## Requirements
+Crush the ore, enrich it, then wash it in a purifier. The arc furnace melts the purified ore. Iron and copper follow the same process on separate lines. Each metal has its own melt, shared by both casting systems. Tin, gold, platinum and molybdenum also work with both systems.
 
-Use the complete Razi Protocol profile with Space Age. The reference setup includes Razi Protocol 3.8.3, Exotic Space Industries: Razi Protocol 1.1.11 or later, Krastorio 2, K2 Spaced Out, 248k Redux, Lignumis and Muluna. See [info.json](info.json) for the exact dependencies. The separate Ukrainian translation pack is optional.
+![Iron and copper from ore to plates](docs/diagrams/en/ore.png)
 
-Install the built `razi-expansion-resonance_0.1.3.zip` alongside these mods. Enable Resonance in the mod manager, restart Factorio and load a copy of your save. GitHub's source archive includes development files and has a different directory structure.
+Combine wastewater from enrichment and washing for filtration. Keep metal-rich acid solution in a separate pipe.
 
-## A route through the expansion
+## Choose a route for your factory
+
+With limited power or space, direct smelting gets plates moving quickly. When ore is scarce, add crushing and enrichment. If calcite is plentiful, use Space Age foundries for both melting and casting. Their built-in productivity applies twice.
+
+![Five routes compared per 100 ore](docs/diagrams/en/yield.png)
+
+These are long-run averages with standard casting, normal quality, no modules and no credit for recovered ore. A single delivery may leave part of a batch in a machine.
+
+## Make steel before launch
+
+Run two Krastorio crushers in parallel. Feed one iron plates and the other carbonized coal. Mix the powders, then smelt the blend. The steam crusher on Muluna gives you another option later. One blend of 40 iron powder and 8 crushed carbonized coal yields 10 steel plates.
+
+![Early steel from iron plates and carbonized coal](docs/diagrams/en/steel.png)
+
+Existing machines take over many jobs that used to require separate Exotic Industries buildings. Dedicated equipment stays where it has a distinct job, including deep drilling, alien biology and resonance processing.
+
+## Research on Gaia
+
+The matrix button opens a supply planner for your current research progress. It counts shared prerequisites once. Pack heat, power and lightning protection for Gaia. Repair a terminal or buy its blueprint for 100 knowledge, then reserve another 100 for the bio-chamber. Stand within 16 tiles of a working terminal to buy it.
+
+![Four research packs and the cost of certification](docs/diagrams/en/research.png)
+
+Keep a spare alien seed. If you lose the last one, the bio-chamber can grow a replacement on Gaia. For certification, send 40 quantum references, 40 stability records and 40 Beetlejuice cards to a singularity lab on a zero-gravity platform.
+
+## Keep the synthesizer running
+
+Return one resonance data sample to the synthesizer and send the other to a resonance bench. Ship matrices out of Gaia for quantum research, supermagnets on Vesta and energy control units. Reserve 310 matrices for the full quantum research route at standard cost before budgeting for industry.
+
+![Reference matrix production and uses](docs/diagrams/en/matrix.png)
+
+The packaging station also makes processors, insulated wire and superconductors. The resonance bench can supply energy injector pylons.
+
+## Finish Convergence
+
+On Razi Protocol 3.8.3, craft a big crusher on the Athos research branch to unlock particulate science. Keep a platform with a hub in orbit around Linox while researching the landing site.
+
+Certification opens the way to ignition. The campaign still requires five shipments. Before the last one, defeat all nine Nexus bosses, power a radar in each of seven systems, visit the destinations on the deep-space chart aboard a platform and build a Dyson receiver. The Exotic Industries black hole is an optional power project.
+
+## Research and equipment reference
 
 | Research | First production step | Where to use it |
 | --- | --- | --- |
@@ -31,19 +68,34 @@ Install the built `razi-expansion-resonance_0.1.3.zip` alongside these mods. Ena
 | Q · Quantum | Reserve a resonance data sample. Imprint matrices at a resonance bench on Gaia. | Magnetics and power electronics |
 | H · Stability | Supply the nanofactory with clean plating, simulation data, exotic parts, drives, deep space cards and promethium | Deliver H, Q and Beetlejuice cards to a singularity lab on a zero-gravity platform |
 
-Open the matrix button at the top of the screen for supply estimates, the Gaia checklist and recipe links. The estimates count shared prerequisites once. They exclude existing inventory and laboratory productivity.
+The in-game planner includes the Gaia checklist and links to recipes. Its totals exclude existing inventory and lab productivity. The optional **Razi Expansion - Resonance** preset in Milestones tracks 27 production and research goals. Your current preset stays selected until you switch.
 
-- Start steel blending before your first rocket. Feed iron plates and carbonized coal into separate Krastorio crushers. Mix 40 iron powder with 8 crushed carbonized coal, then smelt the blend for 10 steel plates. The Muluna steam crusher remains an option later.
-- The packaging station makes processors, insulated wire, energy control units and superconductors. The resonance bench also makes supermagnets on Vesta and energy injector pylons. Send matrices from Gaia and keep an extra sample for the synthesizer.
-- Gaia is required for a new victory. Nexus and construction of a black hole remain optional. Razi retains control of its original shipments and victory logic.
-- Arc furnaces, 248k casters and Space Age foundries now share a melt for each of iron, copper, tin, gold, platinum and molybdenum. For 100 raw iron or copper ore, crushing, enriching, washing and arc melting give enough liquid for 200 plates in 248k casters or 300 in standard foundries at +50%. Using calcite and foundries for both melting and casting gives 337.5 on average. These comparisons exclude modules and recovered ore. Keep industrial wastewater separate from metal-rich acid solution.
-- Placed machines keep their inventories and recipes. See [legacy science exchange rates](BALANCE.md#retired-science). For new factories, see [where the equipment moved](BALANCE.md#one-machine-per-job). The optional **Razi Expansion - Resonance** preset in Milestones tracks 27 production and research goals. It leaves the current preset alone.
+Placed machines keep their inventories and recipes. See [where equipment moved](BALANCE.md#one-machine-per-job), [legacy science exchange rates](BALANCE.md#retired-science), [metal yields](FLUIDS.md) and [all five diagrams in PNG and SVG](docs/diagrams/README.md).
 
-See the [balance notes and playtest checklist](BALANCE.md) for the production targets, material tradeoffs and remaining manual tests.
+## Install or upgrade
 
-## Українською
+Use Factorio 2.1.25 or later in the 2.1 series, Space Age and the complete Razi Protocol profile. The reference setup uses Razi Protocol 3.8.3 with Exotic Space Industries, Krastorio 2, K2 Spaced Out, 248k Redux, Lignumis and Muluna. See [info.json](info.json) for exact dependency versions. English and Ukrainian are included. The separate Razi Ukrainian translation pack is optional.
 
-**Razi Expansion - Resonance** 0.1.3 містить усі функції колишнього балансера. Для встановлення достатньо одного архіву `razi-expansion-resonance_0.1.3.zip` на додачу до збірки Razi Protocol. Для нового фіналу потрібні Гея та сертифікація. Чорна діра залишається додатковим енергетичним проєктом.
+1. Install **Razi Expansion - Resonance** alongside the pack. For a manual installation, use `razi-expansion-resonance_0.1.3.zip`. GitHub’s source archive has a different directory structure.
+2. Disable standalone Expansion (`razi-protocol-balance`) and the one-time transfer helper (`razi-resonance-transfer`). The single Resonance ZIP contains the full Expansion feature set.
+3. For a new game, leave the legacy lab setting off, restart Factorio and start a map. For a saved game, follow the steps below.
+
+### Moving an existing save
+
+When adding Resonance to an existing save or upgrading from a version before 0.1.1, drain arc furnace and caster buffers for tin, gold, molybdenum and platinum into tanks. Include iron and copper on first installation. Upgrades from 0.1.1 and 0.1.2 keep the existing fluid scale. [Fluid migration details in Ukrainian](FLUIDS.md#оновлення-збереження).
+
+Factorio removes the contents of deleted lab slots before a script can exchange them. If the labs still hold obsolete packs or you are unsure, follow these steps.
+
+1. Keep the original save. Enable **Resonance · Preserve legacy lab slots for one load** under Mod settings → Startup and restart.
+2. Open the original with the current mods. The exchange runs once. Save under a new name.
+3. Disable the setting, restart, and load the new save. Leave the setting off for new games. If you missed step 1, repeat the process from the untouched original.
+
+<details>
+<summary>Українською · Встановлення, оновлення та перші кроки</summary>
+
+[Повний опис із п’ятьма схемами українською](docs/mod-page.uk.md)
+
+**Razi Expansion - Resonance** 0.1.3 містить усі функції колишнього балансера. Для встановлення достатньо одного архіву `razi-expansion-resonance_0.1.3.zip` на додачу до збірки Razi Protocol. Для нового фіналу потрібні Гея та сертифікація. Перед останньою поставкою Razi Protocol 3.8.3 також перевіряє дев’ять перемог у Nexus, робочі радари в семи системах, відвідані цілі експедицій і приймач Дайсона. Будувати чорну діру Exotic Industries необов’язково.
 
 **Перед першим відкриттям старої карти у 0.1.3** збережіть оригінал. Якщо в лабораторіях залишилися старі пакети EI або ви в цьому не впевнені, виконайте три кроки. Інакше Factorio прибере вміст вилучених слотів до обміну.
 
@@ -66,9 +118,11 @@ See the [balance notes and playtest checklist](BALANCE.md) for the production ta
 
 **Куди поділися машини EI.** Нові лінії промивання, дугової плавки, лиття та вирощування кристалів використовують обладнання 248k. Подрібнення перенесено в електричну й велику дробарки. Для хімії підійде звичайний хімзавод, а протоколи випробувань готує мала камера моделювання. Старі машини на карті залишаються. [Таблиця замін і пояснення балансу](BALANCE.md#заміни-обладнання).
 
+</details>
+
 ## Development and verification
 
-Use Python 3.10+ for the standard-library packaging and test scripts.
+Use Python 3.10+ for the standard-library packaging and test scripts. The [progression report](PROGRESSION.md) explains how to repeat the accelerated research test and recipe checks. Run `python tools/mod_page.py` to build the offline guides and gallery in `dist/mod-page/`. See the [diagram sources](docs/diagrams/README.md) to regenerate the artwork.
 
 ```powershell
 python tools/build.py
