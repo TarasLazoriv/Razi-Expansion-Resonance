@@ -36,11 +36,14 @@ local research = {
 }
 
 local prerequisites = {
-  ["ei-dark-age"] = {"burner-automation", "electric-lab"},
+  ["ei-dark-age"] = {"burner-automation", "electric-lab", "logistics"},
+  ["ei-steam-age"] = {"basic-fluid-handling", "steel-processing"},
   ["ei-steam-power"] = {green},
-  ["ei-steam-crusher"] = {"muluna-steam-crusher", "steel-processing"},
-  ["ei-electricity-age"] = {"steel-processing", "electric-lab"},
-  ["ei-electronic-parts"] = {"ei-waver-factory", "ei-grower", "ei-crusher"},
+  ["ei-electricity-power"] = {"electric-mining-drill"},
+  ["ei-big-inserter"] = {"ei-small-inserter"},
+  -- The Muluna machine needs a space platform. The steel line starts locally.
+  ["ei-steam-crusher"] = {"kr-crusher"},
+  ["ei-electronic-parts"] = {"ei-waver-factory", "ei-grower", "ei-crusher", "battery"},
   ["ei-gaia"] = {"ei-computer-age", "ei-grower", "ei-deep-mining"},
   ["ei-deep-pumpjack"] = {"ei-deep-mining"},
   [G] = {"ei-deep-pumpjack", "ei-morphium-usage", "ei-computer-core"},
@@ -50,15 +53,21 @@ local prerequisites = {
   ["ei-high-tech-parts"] = {"ei-plasma-cube", "ei-oxygen-gas"},
   ["ei-black-hole-exploration"] = {"razi-singularity-theory", "promethium-science-pack", "ei-arc-furnace"},
   ["ei-computer-age"] = {"ei-arc-furnace"},
-  ["ei-deep-mining"] = {"electric-engine", "lubricant"},
+  ["ei-deep-mining"] = {"electric-engine", "lubricant", "electric-mining-drill"},
+  ["ei-fusion-data"] = {"ei-cryo-container"},
+  ["ei-lithium-processing"] = {"ei-oxygen-gas"},
+  ["ei-black-hole"] = {"ei-neutron-collector"},
   ["ei-circuit-waver"] = {"ei-crusher"},
-  ["ei-arc-furnace"] = {"lead-processing"},
+  ["ei-arc-furnace"] = {"lead-processing", "el_caster_tech"},
+  ["ei-purifier"] = {"el_purifier_tech"},
+  ["ei-grower"] = {"el_grower_tech"},
+  ["ei-solar-panel-3"] = {"ei-solar-panel-2"},
+  ["ei-personal-solar-3"] = {"ei-personal-solar-2"},
   ["ei-plasma-cube"] = {"ei-fusion-data", "ei-cryo-container", "ei-advanced-chem-plant"},
   ["ei-nano-factory"] = {"ei-coke-processing", "ei-crusher"},
   ["ei-fusion-drive"] = {"energy-shield-mk2-equipment"},
   ["ei-exotic-age"] = {"ei-matter-stabilizer"},
   ["ei-waver-factory"] = {"ei-deep-mining", "ei-grower", "ei-crusher"},
-  ["ei-advanced-computer-age-tech"] = {"ei-computer-core"},
   ["ei-high-energy-crystal"] = {"ei-purifier"},
   ["ei-crusher"] = {"electric-engine"},
   ["ei-cryodust"] = {"ei-destill-tower"},
@@ -188,6 +197,16 @@ local function move_unlocks()
 end
 
 function M.apply()
+  -- EI's only remote alien purchase used to require the very synthesizer
+  -- gated behind the terminal. Keep the knowledge cost and craft intact.
+  local console = technology("ei-alien-console")
+  for i = #(console.prerequisites or {}), 1, -1 do
+    if console.prerequisites[i] == "ei-resonance-synthesizer" then
+      table.remove(console.prerequisites, i)
+    end
+  end
+  require_parent(console, "ei-gaia")
+
   for old in pairs(links.merged) do
     local t = technology(old)
     t.hidden, t.enabled, t.effects = true, false, {}
@@ -219,6 +238,10 @@ function M.apply()
     for _, parent in ipairs(parents) do require_parent(t, parent) end
   end
   for _, name in ipairs(names) do ensure_supply(technology(name)) end
+  -- The former lab and batch simulation both used the same 20 s Solaris
+  -- research unit. Keep the cost, with a single useful unlock at the end.
+  local simulation = technology("ei-advanced-computer-age-tech")
+  simulation.unit.count = simulation.unit.count + technology("ei-big-lab").unit.count
   move_unlocks()
 end
 

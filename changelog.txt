@@ -5,8 +5,17 @@ Date: 2026-12-26
     - Integrate Gaia and Exotic Space Industries into Razi Protocol's Convergence.
     - Add two animated machines, five technologies, sixteen recipes and a supply guide.
     - Consolidate science into four packs. Keep the alien terminal and black hole megastructure.
+    - Include an optional Milestones preset with 27 objectives.
   Balancing:
     - Rebalance ore processing, steel, casting, scrap and the first matter stabilizer.
     - Retire duplicate machinery and generated recipes that bypass the progression.
+    - Open steel blending before space travel. Support three extra inputs on the Krastorio crusher.
+    - Let explorers unlock a craftable terminal on discovery of Gaia for 100 alien knowledge.
+    - Adjust processing units, control units and superconductors against electromagnetic plant yields.
+    - Reduce certification plating demand and improve the neodymium refining route.
+    - Correct recycling returns and close metal, assembly and synthesis shortcuts.
+    - Retire 24 additional equipment types. Move crushing, metallurgy, crystal growth, chemistry and test reports to existing machines.
+    - Fold large lab research into batch simulation. Build the superior mining drill from the Krastorio Mk2.
+    - Preserve old metalworks and air processing jobs while hiding their duplicates.
   Translation:
     - Include English and Ukrainian strings, independent of the separate translation pack.

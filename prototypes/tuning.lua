@@ -53,6 +53,7 @@ local function metallurgy()
       {[metal .. "-ore"] = 10, water = 10}, {[pure] = 5, ["ei-dirty-water"] = 10})
     balance("ei-" .. metal .. "-ingot-pure-smelting", 3.2, {[pure] = 1}, {[metal .. "-plate"] = 1})
     balance(molten .. "-pure-ore", 0.25, {[pure] = 1}, {[molten] = 20})
+    protect(molten .. "-plate")
   end
 
   for _, metal in ipairs({"gold", "lead"}) do
@@ -60,6 +61,26 @@ local function metallurgy()
     balance(molten .. "-pure-ore", 0.75, {["ei-pure-" .. metal] = 3}, {[molten] = 20})
     balance(molten .. "-plate", 0.75, {[metal .. "-plate"] = 3}, {[molten] = 10})
     protect("fu_" .. metal .. "_plate")
+    -- Ingots recycle to 0.75 chunks. At +200% productivity the old pure
+    -- smelt gave 1.5 ingots/chunk, enough to recycle into 1.125 chunks.
+    protect("ei-" .. metal .. "-chunk-purifier")
+    protect("ei-" .. metal .. "-ingot-pure-smelting")
+    protect("ei-" .. metal .. "-ingot")
+    protect(molten .. "-ingot")
+  end
+  protect("ei-molten-steel-ingot")
+  -- 75 chunks yield 25 ingots directly. A dedicated crushing, acid,
+  -- arc and casting line should improve this to 30, not reduce it to 10.
+  balance("ei-pure-crushed-neodym", 4,
+    {["ei-crushed-neodym"]=25, ["ei-hydrofluoric-acid"]=15},
+    {["ei-pure-crushed-neodym"]=15, ["ei-neodym-solution"]=5})
+  for _, id in ipairs{"ei-neodym-ingot", "ei-crushed-neodym", "ei-molten-neodym",
+                      "ei-cast-neodym-ingot", "ei-neodym-solution"} do
+    protect(id)
+  end
+  for _, metal in ipairs{"gold", "lead", "neodym"} do
+    local variant = "ei-" .. metal .. "-ingot-metalworks"
+    if data.raw.recipe[variant] then protect(variant) end
   end
 
   balance("ei-steel-blend", 4, {["ei-crushed-iron"] = 40, ["ei-crushed-coke"] = 8}, {["ei-steel-blend"] = 1})
@@ -70,6 +91,10 @@ local function metallurgy()
     {["ei-molten-iron"] = 40, ["kr-oxygen"] = 40, coal = 2}, {["ei-molten-steel"] = 30})
 
   for _, metal in ipairs({"iron", "copper", "steel"}) do
+    -- A plate makes two parts. A machine with innate +50% could turn
+    -- those into three parts, 12 fluid and finally 1.2 plates.
+    protect("ei-" .. metal .. "-mechanical-parts")
+    protect("ei-" .. metal .. "-mechanical-parts-metalworks")
     local molten = "ei-molten-" .. metal
     balance(molten .. "-mechanical-parts", nil,
       {["ei-" .. metal .. "-mechanical-parts"] = 1}, {[molten] = 4})
@@ -97,8 +122,10 @@ local function science()
   }, {[Q] = 8})
   table.insert(q.ingredients, item("rxr-matrix", 1))
 
+  -- A single speed-2 bioreactor can prepare 160 plates for the standard
+  -- certification in 53m20s, inside the one-hour production target.
   local h = balance(H, 120,
-    {["ei-clean-plating"] = 20, ["ei-simulation-data"] = 40, ["promethium-asteroid-chunk"] = 1}, {[H] = 2})
+    {["ei-clean-plating"] = 8, ["ei-simulation-data"] = 40, ["promethium-asteroid-chunk"] = 1}, {[H] = 2})
   table.insert(h.ingredients, item("ei-high-tech-parts", 2))
   table.insert(h.ingredients, item("ei-fusion-drive", 1))
   table.insert(h.ingredients, item("deep-space-tech-card", 1))
@@ -108,10 +135,10 @@ local function science()
     local recipe = data.raw.recipe[name]
     recipe.auto_recycle = false
     recipe.allow_quality = false
-    for _, prototype in ipairs({pack, recipe}) do
-      prototype.localised_name = {"item-name." .. name}
-      prototype.localised_description = {"item-description." .. name}
-    end
+    pack.localised_name = {"item-name." .. name}
+    pack.localised_description = {"item-description." .. name}
+    recipe.localised_name = {"recipe-name." .. name}
+    recipe.localised_description = {"recipe-description." .. name}
   end
   local technology = assert(data.raw.technology[G], "[Resonance] Missing technology " .. G)
   technology.localised_name = {"technology-name." .. G}

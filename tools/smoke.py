@@ -19,6 +19,8 @@ parser.add_argument("--save", type=Path, help="Save ZIP to copy, defaults to new
 parser.add_argument("--no-uk", action="store_true", help="Disable razi-protocol-uk in the isolated copy")
 parser.add_argument("--zip", type=Path, help="Test the packaged ZIP instead of source")
 parser.add_argument("--fresh", action="store_true", help="Create a new map in the temporary profile first")
+parser.add_argument("--production", action="store_true", help="Simulate full batches, including the 180-second recovery recipe")
+parser.add_argument("--seed", default="482967", type=int, help="Map seed for --fresh")
 args = parser.parse_args()
 
 
@@ -81,11 +83,12 @@ def test(root):
     save = root/"test-save.zip"
     if args.fresh:
         print("Creating a new isolated map", flush=True)
-        run(["--create", save, "--map-gen-seed", "482967"])
+        run(["--create", save, "--map-gen-seed", str(args.seed)])
     else:
         shutil.copyfile(args.save or max((args.profile/"saves").glob("*.zip"), key=lambda f: f.stat().st_mtime), save)
     print("Testing copied profile and map", flush=True)
-    log = run(["--benchmark", save, "--benchmark-ticks", "5", "--benchmark-runs", "1"])
+    ticks = "11010" if args.production else "5"
+    log = run(["--benchmark", save, "--benchmark-ticks", ticks, "--benchmark-runs", "1"])
     report = wd/"script-output"/"rxr.json"
     if not report.exists():
         raise RuntimeError(log[-1900:])
@@ -93,6 +96,8 @@ def test(root):
     print(json.dumps(result, indent=2))
     if result["failures"]:
         raise SystemExit(1)
+    if args.production and result.get("production_cycles") != 38:
+        raise RuntimeError("Incomplete manufacturing simulation")
 
 
 if __name__ == "__main__":

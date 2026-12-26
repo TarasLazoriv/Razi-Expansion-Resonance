@@ -10,6 +10,22 @@ archive.legacy = set{
   "ei-dark-age-lab", "ei-steam-assembler", "ei-steam-crusher",
   "ei-steam-inserter", "ei-steam-long-inserter"
 }
+-- Keep these IDs for placed machines, inventories and blueprints. Their jobs
+-- move to existing machines. Only acquisition of redundant hardware stops.
+archive.consolidated = set{
+  "ei-metalworks-1", "ei-metalworks-2", "ei-metalworks-3", "ei-metalworks-4",
+  "ei-crusher", "ei-advanced-crusher", "ei-advanced-centrifuge", "ei-neo-assembler",
+  "ei-advanced-electric-mining-drill", "ei-advanced-chem-plant", "ei-advanced-refinery",
+  "ei-caster", "ei-purifier", "ei-arc-furnace", "ei-grower", "ei-lufter",
+  "ei-big-lab", "ei-data-center", "ei-neo-belt", "ei-neo-splitter", "ei-neo-underground-belt",
+  "ei-steam-advanced-locomotive", "ei-steam-advanced-wagon", "ei-steam-advanced-fluid-wagon"
+}
+-- These are optional leaf technologies whose only unlocks were removed.
+-- Never grant a different technology or wipe existing research on a save.
+archive.leaves = set{
+  "ei-advanced-electric-mining-drill", "ei-neo-logistics", "ei-steam-advanced-train",
+  "ei-advanced-centrifuge", "ei-neo-assembler", "ei-advanced-crusher"
+}
 archive.logistics = set{
   "ei-loader", "ei-fast-loader", "ei-express-loader", "ei-neo-loader",
   "ei-tank-1", "ei-tank-2", "ei-tank-3", "ei-insulated-tank"
@@ -33,17 +49,24 @@ local protected = set{
   "ei-high-tech-parts", "ei-advanced-semiconductor", "ei-computing-unit"
 }
 local hidden = set{
+  "harene-infused-ei-radio-station", "harene-infused-ei-crystal-radio-station",
   "ei-ceramic-steam-assembler", "ei-cable-to-plates",
   "razi-upgrade-ei-steam-inserter", "razi-upgrade-ei-steam-long-inserter",
   "razi-upgrade-assembling-machine-1-ei"
 }
 archive.hidden = hidden
 archive.locked = {}
-for _, items in ipairs{archive.logistics, archive.legacy, archive.retired} do
+for _, items in ipairs{archive.logistics, archive.legacy, archive.retired, archive.consolidated} do
   for name in pairs(items) do
     archive.locked[name] = true
     hidden[name] = true
     protected[name] = true
+  end
+end
+for name in pairs(archive.consolidated) do
+  for _, prefix in ipairs{"harene-infused-", "bioluminescent-"} do
+    local variant = prefix .. name
+    archive.locked[variant], hidden[variant], protected[variant] = true, true, true
   end
 end
 for name in pairs(archive.proofs) do protected[name] = true end
@@ -56,9 +79,24 @@ for name in pairs(protected) do
     hidden[prefix .. name] = true
   end
 end
-for name in pairs(archive.retired) do
-  for _, prefix in ipairs{"void-data-disk-", "void-disk-ascension-", "void-disk-refining-"} do
-    hidden[prefix .. name] = true
+-- Once synthesis is disabled these disks can only consume science and
+-- return themselves. Retire the full dead end, including the active packs.
+for _, group in ipairs{archive.retired, archive.proofs} do
+  for name in pairs(group) do
+    for _, prefix in ipairs{"void-data-disk-", "void-disk-ascension-", "void-disk-refining-"} do
+      hidden[prefix .. name] = true
+    end
+  end
+end
+-- These USNR batches can be recycled into thousands of gated parts and
+-- samples. Retain legitimate production, disassembly, and existing items.
+for _, item in ipairs{"accelerator", "bug-zapper", "gauss-module", "crystal-radio-station",
+                       "matter-stabilizer", "void-rift-generator"} do
+  hidden["usnr_aperture_control_ei-" .. item] = true
+end
+for _, kind in ipairs{"efficiency", "productivity", "speed"} do
+  for tier = 4, 6 do
+    hidden["usnr_aperture_control_ei-" .. kind .. "-module-" .. tier] = true
   end
 end
 

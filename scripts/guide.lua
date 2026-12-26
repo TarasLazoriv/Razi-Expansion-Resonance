@@ -5,14 +5,48 @@ local toggle, window, note = "rxr_guide_toggle", "rxr_guide_window", "rxr_guide_
 local ignition = "razi-convergence-ignition"
 local certification = "rxr-certification"
 local packs = {
-  {"W", "ei-electricity-age-tech", 5},
-  {"G", "ei-alien-computer-age-tech", 10},
-  {"Q", "ei-quantum-age-tech", 8},
-  {"H", "ei-black-hole-exotic-age-tech", 2}
+  {"ei-electricity-age-tech", 5},
+  {"ei-alien-computer-age-tech", 10},
+  {"ei-quantum-age-tech", 8},
+  {"ei-black-hole-exotic-age-tech", 2}
+}
+
+-- For locked recipes the guide opens their technology even when the player
+-- hides locked prototypes in Factoriopedia. Most recipes share their tech ID.
+local unlock = {
+  [packs[1][1]]="ei-electricity-age", [packs[3][1]]="ei-quantum-age",
+  [packs[4][1]]="ei-black-hole-exploration", ["ei-alien-console-repair"]="ei-gaia",
+  ["ei-drill-fluid"]="ei-deep-mining", ["ei-sulfur-acidic-water"]="ei-electricity-age",
+  ["ei-alien-resin-growing"]="ei-bio-chamber", ["ei-alien-seed-growing"]="ei-bio-chamber",
+  ["ei-alien-seed-harvesting"]="ei-bio-chamber", ["rxr-seed"]="ei-bio-chamber",
+  ["ei-resonance-data"]="ei-resonance-synthesizer", ["rxr-reseed"]="ei-resonance-synthesizer",
+  ["rxr-matrix"]="rxr-resonance", ["rxr-crystal"]="ei-grower",
+  ["rxr-nucleation"]="ei-high-energy-crystal", ["ei-condensed-cryodust"]="ei-cryodust",
+  ["ei-exotic-assembler"]="ei-high-tech-parts", ["ei-high-tech-parts"]="ei-exotic-age",
+  ["rxr-magnet"]="rxr-magnetics", ["rxr-ecu"]="rxr-control",
+  ["rxr-report"]="ei-data-center", ["rxr-conductor"]="rxr-control",
+  ["beetlejuice-tech-card"]="planet-discovery-cubium",
 }
 
 local function tr(key, ...)
   return {"rxr-guide." .. key, ...}
+end
+
+-- research_unit_count already includes the map multiplier. Round upward to
+-- the next whole unit and avoid a spurious unit at floating point boundaries.
+local function remaining(tech, current)
+  if tech.researched then return 0 end
+  local progress = current and current.name == tech.name and tech.force.research_progress or tech.saved_progress
+  local exact = tech.research_unit_count * (1 - progress)
+  if exact <= 0 then return 0 end
+  return math.max(1, math.ceil(exact - 1e-7))
+end
+
+local function test_status(force)
+  local test = force.technologies[certification]
+  if test.researched then return tr("certified") end
+  if force.technologies[ignition].researched then return tr("legacy") end
+  return tr("test", remaining(test, force.current_research), test.research_unit_count)
 end
 
 -- Iterate the force's final prerequisite graph, counting shared branches once.
@@ -20,15 +54,14 @@ end
 local function demand(force)
   local current = force.current_research
   local counts, seen = {}, {}
-  for _, p in ipairs(packs) do counts[p[2]] = 0 end
+  for _, p in ipairs(packs) do counts[p[1]] = 0 end
   local function visit(tech)
     if not tech or seen[tech.name] or tech.researched then return end
     seen[tech.name] = true
     for _, prereq in pairs(tech.prerequisites) do visit(prereq) end
     for _, ingredient in pairs(tech.research_unit_ingredients) do
       if counts[ingredient.name] then
-        local progress = current and current.name == tech.name and force.research_progress or tech.saved_progress
-        local cycles = math.ceil(tech.research_unit_count * (1 - progress) - 1e-7)
+        local cycles = remaining(tech, current)
         counts[ingredient.name] = counts[ingredient.name] + cycles * ingredient.amount
       end
     end
@@ -52,26 +85,30 @@ end
 local function recipe(parent, id)
   local proto = prototypes.recipe[id]
   if proto then
+    local force = game.get_player(parent.player_index).force
+    local target = force.technologies[unlock[id] or id]
+    local locked = target and not target.researched and not force.recipes[id].enabled
     parent.add{type="sprite-button", sprite="recipe/" .. id, style="slot_button",
-      tooltip=tr("view-recipe", proto.localised_name), tags={rxr_recipe=id}}
+      tooltip=locked and tr("locked", proto.localised_name, target.localised_name) or tr("view-recipe", proto.localised_name),
+      tags=locked and {rxr_technology=target.name} or {rxr_recipe=id}}
   end
 end
 
-local function topic(parent, width, key, ids)
+local function topic(parent, width, key, ids, caption)
   text(parent, tr(key .. "-title"), width, true)
-  text(parent, tr(key), width)
+  text(parent, caption or tr(key), width)
   local row = parent.add{type="flow", direction="horizontal"}
   for _, id in ipairs(ids) do recipe(row, id) end
 end
 
-local function tech_link(parent, force, id)
+local function tech_link(parent, force, id, key)
   local tech = force.technologies[id]
   if not tech then return end
   local row = parent.add{type="flow", direction="horizontal"}
   row.style.vertical_align = "center"
   row.add{type="sprite-button", style="slot_button", sprite="technology/" .. id,
     tooltip=tr("view-tech", tech.localised_name), tags={rxr_technology=id}}
-  local message = tech.researched and "complete" or "pending"
+  local message = key or (tech.researched and "complete" or "pending")
   text(row, tr(message, tech.localised_name), 360)
 end
 
@@ -89,13 +126,24 @@ local function supply(body, force, width)
   text(grid, tr("needed"), 100, true)
   text(grid, tr("batches"), 80, true)
   for _, p in ipairs(packs) do
-    local letter, id, batch = p[1], p[2], p[3]
+    local id, batch = p[1], p[2]
     recipe(grid, id)
-    text(grid, {"", letter, "  ", prototypes.item[id].localised_name}, width-264)
+    text(grid, prototypes.item[id].localised_name, width-264)
     text(grid, tostring(counts[id]), 100)
     text(grid, tostring(math.ceil(counts[id]/batch)), 80)
   end
   text(body, tr("estimate"), width)
+  if not force.technologies[ignition].researched then
+    for _, id in ipairs({"ei-dark-age", "ei-steam-age", "ei-steam-power", "ei-electricity-age",
+      "rxr-packaging", "ei-gaia", "ei-bio-chamber", packs[2][1], "ei-resonance-synthesizer",
+      "rxr-resonance", "ei-quantum-age", "ei-black-hole-exploration"}) do
+      local tech = force.technologies[id]
+      if tech and not tech.researched then
+        tech_link(body, force, id, id == "ei-bio-chamber" and "terminal-step" or "next-step")
+        break
+      end
+    end
+  end
   text(body, tr("milestones"), width, true)
   for _, id in ipairs({"ei-gaia", "rxr-resonance", "rxr-magnetics", "rxr-control", certification, ignition}) do
     tech_link(body, force, id)
@@ -119,12 +167,15 @@ local function render(player, frame)
   end
   supply(page("supply"), player.force, width)
   local gaia = page("gaia")
-  topic(gaia, width, "shipment", {"ei-drill-fluid", "ei-sulfur-acidic-water", "ei-deep-pumpjack"})
-  topic(gaia, width, "resin", {"ei-bio-chamber", "rxr-seed", "ei-alien-resin-growing", packs[2][2]})
+  topic(gaia, width, "shipment", {"ei-alien-console-repair", "ei-drill-fluid", "ei-sulfur-acidic-water", "ei-deep-pumpjack"})
+  topic(gaia, width, "terminal", {"ei-alien-console-repair", "ei-alien-console", "ei-bio-chamber"})
+  topic(gaia, width, "resin", {"ei-alien-resin-growing", "ei-alien-seed-growing", "ei-alien-seed-harvesting", "rxr-seed", packs[2][1]})
   topic(gaia, width, "sample", {"ei-resonance-data", "rxr-reseed", "rxr-matrix"})
   local finish = page("finish")
+  topic(finish, width, "crystals", {"rxr-crystal", "rxr-nucleation", "ei-high-energy-crystal-growing", "ei-destill-tower", "ei-condensed-cryodust"})
   topic(finish, width, "field", {"ei-matter-stabilizer", "ei-exotic-assembler", "ei-high-tech-parts"})
-  topic(finish, width, "test", {"rxr-magnet", "rxr-ecu", packs[4][2], "kr-singularity-lab"})
+  topic(finish, width, "contracts", {"rxr-magnet", "rxr-ecu", "rxr-report", "rxr-conductor"})
+  topic(finish, width, "test", {"kr-singularity-lab", packs[3][1], packs[4][1], "beetlejuice-tech-card"}, test_status(player.force))
   tech_link(finish, player.force, certification)
   tech_link(finish, player.force, ignition)
   tabs.selected_tab_index = active_tab
@@ -217,7 +268,7 @@ function guide.researched(event)
     if not flags[key] then
       flags[key] = true
       storage.rxr_guide_alerts[force.index] = flags
-      force.print({"", "[item=rxr-matrix] ", tr(key)})
+      force.print({"", "[item=rxr-matrix] ", key == "test" and test_status(force) or tr(key)})
     end
   end
   for _, player in pairs(force.connected_players) do

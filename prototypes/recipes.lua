@@ -31,7 +31,9 @@ batch("matrix-bench", "crafting", 12, item("rxr-matrix-bench", 1), {
   item("ei-small-simulator", 1), item("ei-electronic-parts", 6),
   item("steel-plate", 10), item("ei-energy-crystal", 4), item("pipe", 4),
 })
-batch("processor", "rxr-packaging", 24, item("processing-unit", 10), {
+-- Compete with the electromagnetic plant's native 50% productivity.
+-- The extra components buy material savings, not unlimited productivity.
+batch("processor", "rxr-packaging", 24, item("processing-unit", 12), {
   item("advanced-circuit", 24), item("kr-rare-metals", 10), fluid("sulfuric-acid", 40),
   item("ei-advanced-semiconductor", 1), item("ei-crushed-copper", 4),
 })
@@ -72,12 +74,12 @@ batch("magnet", "rxr-imprint", 16, item("supermagnet", 5), {
   item("steel-plate", 20), item("copper-cable", 400), item("processing-unit", 12),
   item("holmium-plate", 12), item("iridium-plate", 16), fluid("electrolyte", 2400),
 })
-batch("ecu", "rxr-packaging", 24, item("kr-energy-control-unit", 5), {
+batch("ecu", "rxr-packaging", 24, item("kr-energy-control-unit", 6), {
   item("low-density-structure", 20), item("kr-imersite-crystal", 12),
   item("kr-electronic-components", 30), item("kr-lithium-sulfur-battery", 12),
   item("activated-carbon", 10), item("rxr-matrix", 2), item("ei-fusion-data", 2),
 })
-batch("conductor", "rxr-packaging", 16, item("superconductor", 24), {
+batch("conductor", "rxr-packaging", 16, item("superconductor", 30), {
   item("copper-plate", 8), item("tin-plate", 8), item("holmium-plate", 8),
   item("plastic-bar", 8), fluid("light-oil", 40), item("rxr-report", 1), item("ei-carbon-nanotube", 2),
 })
@@ -85,7 +87,7 @@ batch("field", "rxr-imprint", 30, item("ei-energy-injector-pylon", 1), {
   item("ei-antimatter-cube", 1), item("ei-matter-stabilizer", 2), item("ei-high-tech-parts", 120),
   item("ei-carbon-structure", 400), item("ei-clean-plating", 100), item("ei-simulation-data", 100),
 })
-batch("final", "rxr-imprint", 32, item("kr-energy-control-unit", 6), {
+batch("final", "rxr-imprint", 32, item("kr-energy-control-unit", 10), {
   item("rxr-matrix", 8), item("ei-high-tech-parts", 4), item("ei-fusion-drive", 1),
   item("ei-fusion-data", 8), item("holmium-plate", 12), item("low-density-structure", 24),
   item("kr-imersite-crystal", 12), item("kr-electronic-components", 24),

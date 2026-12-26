@@ -4,6 +4,7 @@ return {
     ["ei-burner-assembler"] = "ei-dark-age",
     ["ei-steam-assembler"] = "ei-steam-power",
     ["ei-steam-inserter"] = "ei-steam-power",
+    ["ei-big-lab"] = "ei-computer-core",
   },
   -- Complete list of intended unlocks for each reassigned or added recipe.
   unlocks = {
@@ -12,6 +13,7 @@ return {
     ["ei-crushed-copper"] = {"ei-crusher"},
     ["ei-burner-quarry"] = {"ei-dark-age"},
     ["ei-ceramic"] = {"ei-steam-age"},
+    ["ei-heat-steel-furnace"] = {"ei-burner-heater"},
     ["ei-advanced-semiconductor"] = {"ei-waver-factory"},
     ["ei-advanced-motor"] = {"ei-cryodust"},
     ["ei-crushed-coke"] = {"ei-steam-crusher", "ei-nano-factory"},

@@ -12,6 +12,7 @@ data:extend({
   {type = "recipe-category", name = "rxr-packaging"},
   {type = "recipe-category", name = "rxr-imprint"},
   {type = "recipe-category", name = "rxr-steam-crushing"},
+  {type = "recipe-category", name = "rxr-early-crushing"},
   {type = "item-subgroup", name = "rxr-resonance", group = "intermediate-products", order = "z[rxr]"},
   component("rxr-matrix", "a[matrix]", 50, 5),
   component("rxr-report", "b[report]", 100, 2),

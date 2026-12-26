@@ -112,6 +112,12 @@ function machines.apply()
   for _, name in ipairs({"ei-crushed-iron", "ei-crushed-coke", "ei-crushed-iron-mechanical-parts", "ei-sand"}) do
     add_category(name, "rxr-steam-crushing")
   end
+  -- A furnace selects a recipe from its input. Keep stone exclusive to K2's
+  -- original sand recipe and leave the much wider EI category alone.
+  include(data.raw.furnace["kr-crusher"].crafting_categories, "rxr-early-crushing")
+  for _, name in ipairs({"ei-crushed-iron", "ei-crushed-coke", "ei-crushed-iron-mechanical-parts"}) do
+    add_category(name, "rxr-early-crushing")
+  end
   add_category("ei-ceramic", "crafting-with-steam")
   add_category("ei-ceramic", "ei-steam-assembler")
   assemblers["ei-small-simulator"].fixed_recipe = nil

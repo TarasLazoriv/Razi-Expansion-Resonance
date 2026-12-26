@@ -17,7 +17,37 @@ end
 -- Quality can generate recyclers before final fixes, using the old formula.
 -- Drop archived returns while keeping legitimate by-products, and never
 -- decompose proof items into materials from a different progression tier.
+local revised = {
+  ["ei-matter-stabilizer"]="ei-matter-stabilizer",
+  ["ei-steel-blend"]="ei-steel-blend",
+  ["ei-pure-crushed-neodym"]="ei-pure-crushed-neodym",
+  ["ei-pure-iron"]="ei-iron-chunk-purifier",
+  ["ei-pure-copper"]="ei-copper-chunk-purifier"
+}
+
 local function fix_recycling(recipe, item)
+  if revised[item] then
+    -- Quality generated these before the new bills were applied. Refund
+    -- 25% of dry inputs per unit of product, excluding fluid by-products.
+    local source = data.raw.recipe[revised[item]]
+    local batch
+    for _, product in ipairs(source.results) do
+      if product.name == item then batch = product.amount end
+    end
+    assert(batch and batch > 0, "Invalid recycling source for " .. item)
+    local returns = {}
+    for _, ingredient in ipairs(source.ingredients) do
+      if ingredient.type == "item" then
+        local amount = ingredient.amount / (4 * batch)
+        returns[#returns+1] = {type="item", name=ingredient.name, always_fresh=true,
+                              amount=math.floor(amount), extra_count_fraction=amount % 1}
+      end
+    end
+    recipe.results, recipe.main_product = returns, nil
+    recipe.energy_required = source.energy_required / (16 * batch)
+    recipe.allow_productivity, recipe.maximum_productivity = false, 0
+    return
+  end
   if archive.proofs[item] then
     -- Use the recycler's normal self-return format and accounting.
     recipe.results = {{
@@ -59,10 +89,14 @@ local function apply()
     return false
   end
   for _, kind in ipairs{"lab", "assembling-machine", "inserter", "loader-1x1",
-                        "container", "logistic-container", "storage-tank"} do
+                        "container", "logistic-container", "storage-tank", "mining-drill",
+                        "furnace","transport-belt","underground-belt","splitter",
+                        "locomotive","cargo-wagon","fluid-wagon"} do
     for _, entity in pairs(data.raw[kind] or {}) do
       local target = entity.next_upgrade
-      if target and (archived(entity) or archive.locked[target]
+      local old = archived(entity)
+      if old then entity.hidden_in_factoriopedia = true end
+      if target and (old or archive.locked[target]
           or (data.raw[kind][target] and archived(data.raw[kind][target]))) then
         entity.next_upgrade = nil
       end
@@ -78,13 +112,16 @@ local function apply()
       if item then fix_recycling(recipe, item) end
     end
   end
-  for _, tech in pairs(data.raw.technology) do
+  for name, tech in pairs(data.raw.technology) do
     local effects = tech.effects or {}
     for i = #effects, 1, -1 do
       local effect = effects[i]
       if effect.type == "unlock-recipe" and retired[effect.recipe] then
         table.remove(effects, i)
       end
+    end
+    if archive.leaves[name] and #effects == 0 then
+      tech.hidden, tech.enabled = true, false
     end
   end
 end
