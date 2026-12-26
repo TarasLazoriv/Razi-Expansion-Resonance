@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.2
+Date: 2026-12-26
+  Features:
+    - Bundle Expansion 0.1.14, including ore processing, water filters, metal conversions, EI equipment consolidation and lab icon layout.
+    - Preserve the existing recipe, item, fluid and technology identifiers and the balance of Resonance 0.1.1.
+  Changes:
+    - Disable the separate Razi Protocol - Expansion and any completed buffer transfer helper before loading the combined mod.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.1
 Date: 2026-12-26
   Features:

@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 parser = argparse.ArgumentParser(description=__doc__)
-for key in ('game', 'save', 'expansion', 'resonance', 'out'):
+for key in ('game', 'save', 'resonance', 'out'):
     parser.add_argument('--'+key, type=Path, required=True)
 parser.add_argument('--profile', type=Path, default=Path(os.environ['APPDATA'])/'Factorio')
 args = parser.parse_args()
@@ -18,7 +18,11 @@ script = Path(__file__).with_suffix('.lua').read_text(encoding='utf-8')
 source = args.profile/'mods'
 base, rxr = 'razi-protocol-balance', 'razi-expansion-resonance'
 private = 'razi-resonance-transfer'
-version = '0.1.1'
+with ZipFile(args.resonance) as z:
+    bundle = json.loads(z.read(args.resonance.stem+'/info.json'))
+version = bundle['version']
+assert bundle['name']==rxr and args.resonance.stem==rxr+'_'+version
+assert '! '+base in bundle['dependencies'], 'Select a combined Resonance ZIP'
 
 
 def build(root):
@@ -33,6 +37,8 @@ def build(root):
     state = json.loads((source/'mod-list.json').read_bytes())
     entries = {m['name']: m for m in state['mods'] if m['name'] != private}
     active = {n for n,m in entries.items() if m['enabled']}
+    if base not in active:
+        raise RuntimeError('Use the old profile with standalone Expansion enabled for the measurement pass.')
     for p in source.glob('*.zip'):
         if p.stem.rsplit('_',1)[0] in active:
             shutil.copyfile(p,mods/p.name)
@@ -46,15 +52,14 @@ def build(root):
     output = mods/(folder+'.zip')
 
     def test(data=None):
-        dependencies = [base]
+        dependencies = ['base']
         if data:
-            for name,archive in [(base,args.expansion),(rxr,args.resonance)]:
-                with ZipFile(archive) as z:
-                    info = json.loads(z.read(archive.stem+'/info.json'))
-                assert info['name']==name and archive.stem==name+'_'+info['version']
-                shutil.copyfile(archive, mods/archive.name)
-                entries[name] = dict(name=name,enabled=True,version=info['version'])
+            entries[base]['enabled'] = False
+            shutil.copyfile(args.resonance, mods/args.resonance.name)
+            entries[rxr] = dict(name=rxr,enabled=True,version=version)
             dependencies.append(rxr+' = '+version)
+        else:
+            dependencies.append(base)
         info = dict(name=private,version=version,factorio_version='2.1',author='Local',
                     title='Resonance - one-time buffer transfer ('+digest[:10]+')',
                     description='Private companion for a single save. Remove after saving the converted map.',
@@ -76,6 +81,8 @@ def build(root):
                 print(line,flush=True)
         if result.returncode:
             raise RuntimeError(log[-1500:])
+        if data:
+            assert f"Loading mod {rxr} {version} " in log and f"Loading mod {base} " not in log
         return log
 
     test()

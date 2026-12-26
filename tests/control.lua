@@ -59,6 +59,8 @@ script.on_event(defines.events.on_tick, function()
                   ei=script.active_mods["exotic-space-industries-razi"],
                   uk=script.active_mods["razi-protocol-uk"] or false}
   local function check(ok, msg) if not ok then failures[#failures+1] = msg end end
+  check(not script.active_mods["razi-protocol-balance"] and not script.active_mods["razi-resonance-transfer"],
+    "legacy add-on still active")
   if script.active_mods["rxr-ore-fixture"] then
     report.ore_migration = remote.call("rxr-ore-fixture", "check")
   end

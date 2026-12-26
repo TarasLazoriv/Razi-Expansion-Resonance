@@ -43,6 +43,15 @@ def check():
     assert name == 'razi-expansion-resonance' and meta['title'] == 'Razi Expansion - Resonance'
     assert {p.name for p in (ROOT/'locale').iterdir() if p.is_dir()} == languages
     assert len(recipes) == 16
+    assert [d for d in meta['dependencies'] if 'razi-protocol-balance' in d] == ['! razi-protocol-balance']
+    assert (ROOT/'changelog.txt').read_text(encoding='utf8').splitlines()[1] == 'Version: '+version
+    for path in files():
+        if path.suffix in ('.lua','.cfg'):
+            assert b'__razi-protocol-balance__' not in path.read_bytes(), path
+    for module in ('metals','advanced-metals','crushed-enrichment','ei-integration','lab-icons'):
+        assert (ROOT/'prototypes'/'expansion'/(module+'.lua')).is_file()
+    for badge in ('molybdenum','platinum','rare-metals','tin','tungsten','zirconium'):
+        assert (ROOT/'graphics'/'badges'/(badge+'.png')).is_file()
     ores = {'ei-pure-'+m: 'el_pure_'+m for m in ('iron','copper')}
     mapping = json.loads((ROOT/'migrations/0.1.0-purified-ores.json').read_bytes())['item']
     assert sorted(map(tuple,mapping)) == sorted(ores.items())
@@ -68,6 +77,8 @@ def check():
         return Counter(re.findall(r'__\d+__|__[A-Z_]+__[\w-]+__|\[[^\]]*\]|\\n', value))
     for lang in sorted(languages):
         entries = locale(lang)
+        assert {'recipe-name.razi-cast-tin', 'fluid-name.razi-arc-tungsten', 'razi-ei.ei-coke',
+                'item-name.razi-purified-gold', 'recipe-name.razi-filter-platinum-ore-from-dirty-water'} <= entries.keys()
         assert source.keys() == entries.keys(), (lang, entries.keys() ^ source.keys())
         for barrel in ('kr-dirty-water-barrel','ei-dirty-water-barrel'):
             for section in ('item-name.', 'recipe-name.', 'recipe-name.empty-'):

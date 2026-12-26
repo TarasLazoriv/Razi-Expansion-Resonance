@@ -1,6 +1,6 @@
-# Resonance 0.1.1 · Production notes
+# Resonance 0.1.2 · Production notes
 
-Reference profile · Factorio 2.1.28, Razi Protocol 3.8.3, Expansion 0.1.14, Exotic Space Industries Razi 1.1.12. Figures assume normal quality, standard cost, no modules or beacons and full power. The comparisons include native productivity where indicated. They measure direct ingredients. Shipping, heating, mining, research bonuses and by-product recovery depend on the factory.
+Reference profile · Factorio 2.1.28, Razi Protocol 3.8.3, Resonance 0.1.2, Exotic Space Industries Razi 1.1.12. Figures assume normal quality, standard cost, no modules or beacons and full power. The comparisons include native productivity where indicated. They measure direct ingredients. Shipping, heating, mining, research bonuses and by-product recovery depend on the factory.
 
 ## Planning the route
 
@@ -35,7 +35,7 @@ Supermagnets inherit Vesta's surface requirements. Build the bench there and sup
 
 ## One machine per job
 
-The parent Expansion already retires 21 containers, four loaders and four tanks. Resonance first retired five early machines. The second pass retires 24 more equipment types from production. The tally counts hardware, excluding recipes for upgrades, synthetic copies and variants.
+The integrated Expansion rules retire 21 containers, four loaders and four tanks. Resonance first retired five early machines. The second pass retires 24 more equipment types from production. The tally counts hardware, excluding recipes for upgrades, synthetic copies and variants.
 
 | Former EI equipment | Count | Where the work goes |
 | --- | ---: | --- |
@@ -58,7 +58,7 @@ The small burner and electric quarries search radii of 10 and 20 tiles, compared
 
 ## Shared purified iron and copper
 
-Resonance owns this change because it already balances the EI recipes and depends on both mods. Expansion alone still supports profiles without EI. Both washers and morphium extraction supply `el_pure_iron` or `el_pure_copper`. Each metal can use a single belt, chest and filter.
+Both washers and morphium extraction supply `el_pure_iron` or `el_pure_copper`. Each metal can use a single belt, chest and filter.
 
 | Route from 100 raw ore | Purified ore | Plates |
 | --- | ---: | ---: |
@@ -99,7 +99,7 @@ The table uses standard casting without pickling. Gold and platinum benefit from
 
 ## Material accounting
 
-- Expansion 0.1.14 recovers nine purified ore per ten enriched lead or tin. Full processing gives 125 lead plates plus 27.8 extra copper ore, or 180 tin plates per 100 raw ore. Titanium yields one plate per purified ore for an average of 50 on the short route or 100 on the full route.
+- The integrated purifier recovers nine purified ore per ten enriched lead or tin. Full processing gives 125 lead plates plus 27.8 extra copper ore, or 180 tin plates per 100 raw ore. Titanium yields one plate per purified ore for an average of 50 on the short route or 100 on the full route.
 - 75 neodymium chunks smelt into 25 ingots. Crushing yields 25 powder. With 15 hydrofluoric acid, purification yields 15 purified powder and 5 solution. Arc melting yields 300 molten neodymium. Casting with 30 crushed coal yields 30 ingots. The previous route yielded 10.
 - Two iron or copper parts return 2 units of melt. Two steel parts still return 8 units of steel. Parts fabrication and remelting do not receive productivity bonuses.
 - The recycler refunds one quarter of solid inputs per product for purified neodymium powder, steel blend and stabilizers. A stabilizer now returns plasma cubes and EU circuits. High-tech parts still require a protected exotic assembler.
@@ -138,7 +138,7 @@ The table uses standard casting without pickling. Gold and platinum benefit from
 
 На старті поставте окремі дробарки K2 для заліза й карбонізованого вугілля. Із 20 залізних плит і 4 одиниць карбонізованого вугілля отримаєте 10 сталевих плит. Повна переробка 75 шматків неодиму дає 30 зливків, звичайна плавка дає 25.
 
-У базовому Expansion 0.1.14 повна лінія зі 100 свинцевої руди дає в середньому 125 свинцевих плит і додаткові 27,8 одиниці мідної руди. Для олова вихід піднято до 180 плит, для титану знижено до 100. Можна й надалі плавити подрібнений свинець напряму заради тих самих 125 плит.
+Повна лінія зі 100 свинцевої руди дає в середньому 125 свинцевих плит і додаткові 27,8 одиниці мідної руди. Для олова вихід піднято до 180 плит, для титану знижено до 100. Можна й надалі плавити подрібнений свинець напряму заради тих самих 125 плит.
 
 Станцію корпусування варто ставити там, де постачання обмежене конкретним матеріалом. Порівняно з електромагнітним заводом без модулів вона економить 2 одиниці рідкісних металів на 12 процесорів або 2 гольмієві плити на 30 надпровідників. За це доведеться налагодити виробництво напівпровідників або підвозити протоколи випробувань і нанотрубки. Якщо стандартна лінія вже працює з потужними модулями продуктивності, перевірте витрати перед перебудовою.
 

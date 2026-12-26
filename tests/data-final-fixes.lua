@@ -1,4 +1,6 @@
 -- Loaded by the isolated test mod after all production patches.
+assert(not mods["razi-protocol-balance"] and not mods["razi-resonance-transfer"])
+require("lab-icons")
 local raw = data.raw
 local function has(t, value)
   for _, v in pairs(t or {}) do if v == value then return true end end

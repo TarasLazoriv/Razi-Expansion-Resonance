@@ -19,10 +19,11 @@ parser.add_argument("--profile", type=Path, default=Path(os.environ.get("APPDATA
 parser.add_argument("--save", type=Path, help="Save ZIP to copy, defaults to newest")
 parser.add_argument("--no-uk", action="store_true", help="Disable razi-protocol-uk in the isolated copy")
 parser.add_argument("--zip", type=Path, help="Test the packaged ZIP instead of source")
-parser.add_argument("--expansion", type=Path, help="Load the matching Expansion ZIP on the test pass only")
+parser.add_argument("--expansion", type=Path, help="Standalone Expansion for the first pass of a migration test")
+parser.add_argument("--compare-split", action="store_true", help="Compare the same save before and after bundling Expansion")
 parser.add_argument("--fresh", action="store_true", help="Create a new map in the temporary profile first")
 parser.add_argument("--legacy-ore", action="store_true", help="Check ore, fluids, barrels and filter migration on a seeded map")
-parser.add_argument("--previous-zip", type=Path, help="Use an earlier 0.1.0 ZIP for the --legacy-ore setup")
+parser.add_argument("--previous-zip", type=Path, help="Use 0.1.0 for an ore fixture or 0.1.1 for --compare-split")
 parser.add_argument("--production", action="store_true", help="Simulate full batches, including the 180-second recovery recipe")
 parser.add_argument("--seed", default="482967", type=int, help="Map seed for --fresh")
 args = parser.parse_args()
@@ -30,8 +31,12 @@ if args.legacy_ore and args.fresh:
     parser.error("--legacy-ore already creates its own test save")
 if args.legacy_ore and args.save and args.previous_zip:
     parser.error("choose an existing fixture save or a previous ZIP, not both")
-if args.previous_zip and not (args.legacy_ore and args.zip):
-    parser.error("--previous-zip needs --legacy-ore and --zip")
+if args.compare_split and (not args.previous_zip or args.fresh or args.legacy_ore or args.production):
+    parser.error("--compare-split needs --previous-zip and an existing save, without fixture or production flags")
+if args.previous_zip and not ((args.legacy_ore or args.compare_split) and args.zip):
+    parser.error("--previous-zip needs --zip and either --legacy-ore or --compare-split")
+if bool(args.expansion) != (args.compare_split or (args.legacy_ore and not args.save)):
+    parser.error("supply --expansion only for the pre-merge phase of a migration test")
 
 
 def test(root):
@@ -47,7 +52,8 @@ def test(root):
     cfg.write_text("[path]\nread-data="+(args.game/"data").resolve().as_posix()+"\nwrite-data="+wd.as_posix()+
                    "\n[general]\nlocale="+("en" if args.no_uk else "uk")+"\n", encoding="utf-8")
     state = json.loads((source/"mod-list.json").read_bytes())
-    state["mods"] = [m for m in state["mods"] if m["name"] not in (name, probe, fixture)]
+    retired = ("razi-protocol-balance", "razi-resonance-transfer")
+    state["mods"] = [m for m in state["mods"] if m["name"] not in (name, probe, fixture, *retired)]
     for m in state["mods"]:
         if m["name"] == "razi-protocol-ru" or args.no_uk and m["name"] == "razi-protocol-uk":
             m["enabled"] = False
@@ -59,23 +65,18 @@ def test(root):
     if (source/"mod-settings.dat").is_file():
         shutil.copyfile(source/"mod-settings.dat", mods/"mod-settings.dat")
     seed_fixture = args.legacy_ore and not args.save
-    def install_expansion():
-        if not args.expansion:
-            return
+    if seed_fixture or args.compare_split:
         with zipfile.ZipFile(args.expansion) as z:
             base = json.loads(z.read(args.expansion.stem+"/info.json"))
         assert base["name"] == "razi-protocol-balance" and args.expansion.stem == base["name"]+"_"+base["version"]
         shutil.copyfile(args.expansion, mods/args.expansion.name)
-        entry = next(m for m in state["mods"] if m["name"] == base["name"])
-        entry.update(enabled=True, version=base["version"])
-    if not seed_fixture:
-        install_expansion()
+        state["mods"].append(dict(name=base["name"],enabled=True,version=base["version"]))
     if args.previous_zip:
         assert args.previous_zip.name.startswith(name+"_") and args.previous_zip.suffix == ".zip"
         shutil.copyfile(args.previous_zip, mods/args.previous_zip.name)
-    elif args.zip:
+    elif args.zip and not seed_fixture:
         shutil.copyfile(args.zip, mods/f"{name}_{version}.zip")
-    else:
+    elif not args.zip:
         addon = mods/f"{name}_{version}"
         addon.mkdir()
         for p in repo.iterdir():
@@ -87,13 +88,16 @@ def test(root):
     helper.mkdir()
     (helper/"info.json").write_text(json.dumps(dict(name=probe, version="0.0.1", author="Test", title="RXR checks",
                                                  factorio_version="2.1", dependencies=[name])))
-    for file in ("control.lua", "data-final-fixes.lua"):
-        shutil.copyfile(repo/"tests"/file, helper/file)
+    if args.compare_split:
+        shutil.copyfile(repo/"tests/compare.lua",helper/"control.lua")
+    else:
+        for file in ("control.lua", "data-final-fixes.lua", "lab-icons.lua"):
+            shutil.copyfile(repo/"tests"/file, helper/file)
     if args.legacy_ore:
         setup = mods/(fixture+"_0.0.1")
         setup.mkdir()
         (setup/"info.json").write_text(json.dumps(dict(name=fixture, version="0.0.1", author="Test", title="Ore fixture",
-            factorio_version="2.1", dependencies=["razi-protocol-balance", "exotic-space-industries-razi"])))
+            factorio_version="2.1", dependencies=["exotic-space-industries-razi", "? razi-protocol-balance", "? "+name])))
         shutil.copyfile(repo/"tests"/"ore-fixture.lua", setup/"control.lua")
         state["mods"].append(dict(name=fixture, enabled=True))
     state["mods"].append(dict(name=name, enabled=not seed_fixture or bool(args.previous_zip)))
@@ -113,24 +117,56 @@ def test(root):
             raise SystemExit(p.returncode)
         return log
 
+    def switch_to_bundle():
+        (mods/args.expansion.name).unlink()
+        state["mods"] = [m for m in state["mods"] if m["name"] not in retired]
+        if args.previous_zip:
+            (mods/args.previous_zip.name).unlink()
+        if args.zip:
+            shutil.copyfile(args.zip, mods/f"{name}_{version}.zip")
+        for m in state["mods"]:
+            if m["name"] in (name, probe):
+                m["enabled"] = True
+        (mods/"mod-list.json").write_text(json.dumps(state))
+
     save = root/"test-save.zip"
     if args.fresh or seed_fixture:
         print("Creating a new isolated map", flush=True)
         run(["--create", save, "--map-gen-seed", str(args.seed)])
         if args.legacy_ore:
-            install_expansion()
-            if args.previous_zip:
-                (mods/args.previous_zip.name).unlink()
-                shutil.copyfile(args.zip, mods/f"{name}_{version}.zip")
-            for m in state["mods"]:
-                if m["name"] in (name, probe):
-                    m["enabled"] = True
-            (mods/"mod-list.json").write_text(json.dumps(state))
+            switch_to_bundle()
     else:
         shutil.copyfile(args.save or max((args.profile/"saves").glob("*.zip"), key=lambda f: f.stat().st_mtime), save)
     print("Testing copied profile and map", flush=True)
+    if args.compare_split:
+        def snapshot(split):
+            target = wd/"script-output/compare.json"
+            target.unlink(missing_ok=True)
+            log = run(["--benchmark",save,"--benchmark-ticks","2","--benchmark-runs","1"])
+            assert ("Loading mod razi-protocol-balance " in log) == split
+            expected = args.previous_zip.stem.rsplit("_",1)[1] if split else version
+            assert f"Loading mod {name} {expected} " in log
+            result = json.loads(target.read_bytes())
+            print({k:len(v) for k,v in result.items() if isinstance(v,(dict,list))},flush=True)
+            return result
+        before = snapshot(True)
+        switch_to_bundle()
+        after = snapshot(False)
+        if before != after:
+            for key in before:
+                if before[key] != after.get(key):
+                    a,b = before[key],after.get(key)
+                    if isinstance(a,dict) and isinstance(b,dict):
+                        changed = sorted(k for k in a.keys() | b.keys() if a.get(k)!=b.get(k))
+                        print(key,len(changed),changed[:20])
+                    else:
+                        print(key,a,b)
+            raise RuntimeError("Save state changed during merge")
+        print("Save state matches the split installation")
+        return
     ticks = "11010" if args.production else "5"
     log = run(["--benchmark", save, "--benchmark-ticks", ticks, "--benchmark-runs", "1"])
+    assert not any(list(mods.glob(n+"_*.zip")) for n in retired)
     report = wd/"script-output"/"rxr.json"
     if not report.exists():
         raise RuntimeError(log[-1900:])
