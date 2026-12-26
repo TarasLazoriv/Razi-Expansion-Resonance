@@ -2,7 +2,7 @@
 
 <img src="thumbnail.png" width="120" height="120" align="right" alt="Resonance">
 
-**Factorio 2.1 · Space Age · Razi Protocol · v0.1.3**
+**Factorio 2.1 · Space Age · Razi Protocol · v0.1.3** · [MIT License](LICENSE)
 
 [Install or upgrade](#install-or-upgrade) · [Research](#research-on-gaia) · [Progression checks](PROGRESSION.md) · [Українською](docs/mod-page.uk.md)
 
