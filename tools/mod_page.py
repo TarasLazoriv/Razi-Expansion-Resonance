@@ -10,6 +10,9 @@ docs = repo / "docs"
 output = repo / "dist" / "mod-page"
 output.mkdir(exist_ok=True, parents=True)
 prefix = "Resonance-0.1.3"
+# Pin the portal images to the published artwork for this version.
+image_base = ("https://raw.githubusercontent.com/TarasLazoriv/Razi-Expansion-Resonance/"
+              "c43cb1a9a34c7be7d0edc9d40988f8fcfa54f4dd/docs/")
 
 STYLE = """
 *{box-sizing:border-box}body{margin:0;background:#0a1121;color:#e7efff;
@@ -58,6 +61,7 @@ def build(lang, archive):
             alt, file = match.groups()
             png = docs / file
             assert png.parent == docs / 'diagrams' / lang
+            text.append(f'![{alt}]({image_base}{file})')
             figures.append(png.stem)
             data = base64.b64encode(png.read_bytes()).decode()
             caption = 'Open full size' if en else 'Відкрити на весь розмір'
