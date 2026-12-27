@@ -88,12 +88,17 @@ function badge(x,y,k,art,z=1){
 function emblem(k){
  return circle(0,0,19,k)+line('M-16 10Q-45 17 -5 0T17 -7',ink,8)+line('M-16 10Q-45 17 -5 0T17 -7',paper,3)+glyph(19,-19,.48,paper);
 }
-function page(n,k,h,title,sub){
+const charts = {integration, ore:oreFlow, yield:yields, steel, research:science, matrix};
+function page(slug,k,h,title,sub){
+ const keys=Object.keys(charts);
+ const number=n=>String(n).padStart(2,"0");
+ const index=keys.indexOf(slug);
+ if(index<0) throw Error("Unregistered diagram "+slug);
  const c=tones[k][0];
  let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+h+'" viewBox="0 0 '+W+' '+h+'" role="img"><title>'+escape(title)+'</title><desc>'+escape(sub)+'</desc>'+defs;
  s+=rect(0,0,W,h,url("space"))+rect(0,0,W,h,url('grid'))+circle(1130,15,420,url(k+'-glow'),.8)+circle(0,h,430,url('blue-glow'),.35)+rect(0,0,W,6,k);
  s+=g(76,58,1.1,emblem(k))+txt(120,67,'RAZI EXPANSION',24,paper,'start',800,2.3)+txt(371,67,'/',25,muted)+txt(398,67,'RESONANCE',24,c,'start',800,2.3)+mono(604,67,version,22,muted,'start');
- s+=ticks(926,51,6,c)+mono(1146,67,'0'+n+' / 05',23,paper,'end');
+ s+=ticks(926,51,6,c)+mono(1146,67,number(index+1)+' / '+number(keys.length),23,paper,'end');
  s+=txt(50,144,title,57,paper,"start",800,-.9)+txt(53,188,sub,28,muted,'start',500);
  return s;
 }
@@ -101,10 +106,99 @@ function footer(h,k,s){
  return line('M52 '+(h-80)+'H1148','#2b415f',2)+circle(73,h-41,16,tones[k][0],.18)+txt(73,h-33,'i',24,tones[k][0])+txt(107,h-32,s,24,muted,'start',500)+'</svg>';
 }
 
+// The top branches follow tech-links.merged. The lower rows count the
+// 70 transferred jobs checked on the destination machines in tests/control.lua.
+function integration(uk){
+ const tr=(en,ua)=>uk?ua:en;
+ const h=1244;
+ let s=page('integration','mint',h,tr('One tech tree, shared machines','Спільні технології та машини'),
+   tr('How Exotic Space Industries fits into Razi Protocol','Як Exotic Space Industries працює у складі Razi Protocol'));
+ function heading(y,label,summary){
+   return rect(50,y-23,7,25,mint,2)+txt(72,y,label,27,mint,'start',800,1.4)+
+     txt(1148,y,summary,26,paper,'end',600)+line('M50 '+(y+17)+'H1150','#304968',2);
+ }
+ function label(x,y,value,size,color=paper,align='middle',weight=700){
+   const rows=Array.isArray(value)?value:[value];
+   return rows.map((v,i)=>txt(x,y+size*(.34+1.12*(i-(rows.length-1)/2)),v,size,color,align,weight)).join('');
+ }
+ function gear(x,y,r,k){
+   const teeth=Array.from({length:8},(_,i)=>'<g transform="rotate('+(i*45)+')">'+rect(-4,-25,8,13,k,1)+'</g>').join('');
+   return g(x,y,r/25,teeth+circle(0,0,19,k)+circle(0,0,9,ink)+circle(0,0,4,'metal'));
+ }
+ const plinth=rect(-44,30,88,13,'coal',3,1,ink,3)+rect(-36,33,72,4,'metal',1);
+ const puff=line('M-6 -1C-17 -15 5 -14 -4 -28',paper,5,.8)+line('M6 -1C-5 -10 16 -12 7 -21',paper,4,.55);
+ function assembler(steam){
+   const accent=steam?'sky':'sun';
+   return plinth+rect(-37,-25,74,58,'metal',5,1,ink,4)+rect(-32,-14,64,41,ink,4)+
+     rect(-42,-26,84,10,accent,2,1,ink,3)+rect(-28,-39,14,14,'coal',2,1,ink,3)+
+     gear(12,6,17,accent)+gear(-12,-1,11,'metal')+
+     (steam?g(-18,-40,.78,puff):p('M-26 23Q-33 15 -21 5L-20 13L-13 6Q-2 15 -10 23Z','fire'));
+ }
+ const arm=plinth+rect(-23,14,46,17,'metal',4,1,ink,3)+
+   line('M0 19L-27 -13L12 -37L38 -15',ink,19)+line('M0 19L-27 -13L12 -37L38 -15',sky,11)+
+   [-27,12,0].map((x,i)=>g(x,[-13,-37,19][i],1,circle(0,0,10,'metal',1,ink,3)+circle(0,0,4,ink))).join('')+
+   line('M32 6L29 -10L44 -20L54 -9',paper,5)+g(-35,-29,.64,puff);
+ const lab=plinth+p('M-42 20V7A42 42 0 0 1 42 7V20Z','iris',ink,4)+
+   line('M-42 16L-25 -24L0 -34L25 -24L42 16ZM-25 -24L0 16L25 -24M-36 -11H36',paper,2.5,.74)+
+   rect(-45,16,90,14,'metal',2,1,ink,3)+rect(-12,12,24,18,'coal',2,1,ink,3)+circle(0,20,4,mint);
+ const simulation=rect(-43,-33,86,62,'metal',6,1,ink,4)+rect(-35,-25,70,44,ink,4)+
+   line('M-29 0H-19L-11 -13L0 9L8 -2L13 2H29',iris,4)+rect(-9,29,18,9,'coal')+
+   rect(-28,36,56,7,'metal',2)+circle(30,24,2.4,mint);
+ const refinery=plinth+[-25,0,25].map((x,i)=>{
+   const y=i===1?-45:-27;
+   return rect(x-11,y,22,30-y,'metal',9,1,ink,3)+rect(x-11,y+13,22,8,'mint',1,1,ink,2)+
+     rect(x-11,14,22,7,'coal',1,1,ink,2);
+ }).join('')+line('M-36 6H-17V-5H16V6H36',ink,8)+line('M-36 6H-17V-5H16V6H36',mint,4);
+
+ s+=heading(250,tr('RESEARCH','ДОСЛІДЖЕННЯ'),
+    tr('Four research steps folded into three existing technologies','Чотири дослідження об’єднано з трьома наявними'));
+ const branches=[
+   [184,'sun',assembler(false),tr(['Burner','assembler'],['Паливний','складальний автомат'])],
+   [463,'sky',assembler(true),tr(['Steam','assembler'],['Паровий','складальний автомат'])],
+   [737,'sky',arm,tr(['Reinforced','steam inserters'],['Маніпулятори','парової епохи'])],
+   [1016,'iris',lab,tr(['High-throughput','laboratory'],['Велика','лабораторія'])]
+ ];
+ for(const [x,k,icon,name] of branches){
+   s+=badge(x,336,k,icon,.84)+label(x,427,name,uk?23:26);
+ }
+ s+=down(184,465,503,sun)+down(1016,465,503,iris)+
+   line('M463 465V470Q463 482 475 482H725Q737 482 737 470V465',sky,5)+
+   g(600,501,1,p('M-11 -15 L0 3 L11 -15Z',sky))+line('M600 482V493',sky,5);
+ for(const [x,w,c,title] of [[184,270,sun,tr('Dark age','Темна доба')],
+   [600,488,sky,tr('Steam-powered mining','Видобуток за допомогою пари')],
+   [1016,270,iris,tr('Computer core','Комп’ютерне ядро')]]){
+   s+=rect(x-w/2,511,w,64,ink,13,1,c,2)+rect(x-w/2,511,w,64,c,13,.12)+label(x,542,title,uk?26:29,c);
+ }
+ const jobs=[
+   ['orange',furnace(),3,tr('Coke furnace','Коксова піч'),tr('Standard furnaces','Звичайні печі')],
+   ['sun',crusher(),18,tr(['Ore crusher and','high-speed ore crusher'],['Дробарка руди й дробарка','з вольфрамовими щоками']),tr('Electric or big crusher','Електрична або велика дробарка')],
+   ['sky',crucible(),43,tr(['Purifier, arc furnace,','caster and grower'],['Очисник, дугова піч,','ливарня й вирощувач']),
+     tr(['248k purifier, arc furnace,','caster and crystal grower'],['Очисник, дугова піч, ливарня','й вирощувач кристалів 248k'])],
+   ['mint',refinery,5,tr(['Ceramic and coke plant','and advanced refinery'],['Герметичний хімзавод і','покращений НПЗ']),
+     tr('Chemical plant and oil refinery',['Хімічний і нафтопереробний','заводи'])],
+   ['iris',simulation,1,tr('Data center','Центр обробки даних'),tr('Small simulation chamber','Мала камера моделювання')]
+ ];
+ const total=jobs.reduce((sum,row)=>sum+row[2],0);
+ s+=heading(642,tr('PRODUCTION','ВИРОБНИЦТВО'),
+   tr(total+' recipes moved to existing machines',total+' рецептів перенесено на наявні машини'));
+ s+=txt(67,704,'EXOTIC INDUSTRIES',21,muted,'start',700,1.7)+
+    txt(577,704,tr('USE IN RESONANCE','У RESONANCE'),21,muted,'start',700,1.7)+
+    txt(1077,704,tr('RECIPES','РЕЦЕПТІВ'),21,muted,'middle',700,1.2);
+ jobs.forEach(([k,art,n,from,to],i)=>{
+   const c=tones[k][0],y=756+87*i;
+   s+=rect(50,y-38,1100,78,url('panel'),11,.88)+rect(50,y-34,5,70,c,2)+
+     label(71,y,from,uk?24:26,paper,'start',600)+right(431,y,477,c)+badge(532,y,k,art,.56)+
+     label(580,y,to,uk?25:27,paper,'start')+line('M1009 '+(y-23)+'v46','#3b5475',2)+
+     mono(1078,y+14,n,40,c);
+ });
+ return s+footer(h,'mint',tr('Machines already on your map keep their recipes and inventories.',
+   'Уже встановлені машини зберігають свої рецепти й вміст.'));
+}
+
 function oreFlow(uk){
  const tr=(en,ua)=>uk?ua:en;
  const h=1092;
- let s=page(1,"mint",h,tr('Iron and copper','Залізо й мідь'),tr('One line per metal. Start with 100 ore and choose your caster.','Окрема лінія для кожного металу. Візьміть 100 одиниць руди й оберіть ливарню.'));
+ let s=page('ore',"mint",h,tr('Iron and copper','Залізо й мідь'),tr('One line per metal. Start with 100 ore and choose your caster.','Окрема лінія для кожного металу. Візьміть 100 одиниць руди й оберіть ливарню.'));
  function stage(x,y,k,art,count,label){
    return badge(x,y,k,art,.94)+txt(x,y+102,count,43,tones[k][0])+txt(x,y+138,label,27);
  }
@@ -136,7 +230,7 @@ function oreFlow(uk){
 function yields(uk){
  const tr=(en,ua)=>uk?ua:en;
  const h=936;
- let s=page(2,'sun',h,tr("Plates per 100 ore","Скільки плит зі 100 одиниць руди"),tr("Compare the same amount of iron or copper ore across five routes.","П’ять способів переробити однакову кількість залізної або мідної руди."));
+ let s=page('yield','sun',h,tr("Plates per 100 ore","Скільки плит зі 100 одиниць руди"),tr("Compare the same amount of iron or copper ore across five routes.","П’ять способів переробити однакову кількість залізної або мідної руди."));
  let rows=[
    ['blue',50,tr('Direct smelting','Пряма плавка'),tr('2 ore per plate','2 од. руди на плиту')],
    ['sky',100,tr('Wash raw ore','Промити руду'),tr('Arc furnace → 248k caster','Дугова піч → лиття 248k')],
@@ -161,7 +255,7 @@ function yields(uk){
 function steel(uk){
  const tr=(en,ua)=>uk?ua:en;
  let h=912;
- let s=page(3,'orange',h,tr('Steel before the first rocket','Сталь до першого запуску'),tr('Feed iron and carbonized coal into two separate Krastorio crushers.','Подайте залізо й карбонізоване вугілля у дві окремі дробарки Krastorio.'));
+ let s=page('steel','orange',h,tr('Steel before the first rocket','Сталь до першого запуску'),tr('Feed iron and carbonized coal into two separate Krastorio crushers.','Подайте залізо й карбонізоване вугілля у дві окремі дробарки Krastorio.'));
  function node(x,y,k,art,value,label){
    return badge(x,y,k,art,.91)+txt(x,y+100,value,40,tones[k][0])+(Array.isArray(label) ? txt(x,y+119,label[0],23)+txt(x,y+145,label[1],23):txt(x,y+135,label,26));
  }
@@ -179,7 +273,7 @@ function steel(uk){
    g(535,450,.68,furnace())+txt(629,459,tr('Smelt','Плавка'),24,sun,'start');
  s+=rect(408,223,384,135,'#322934',20,1,sun,2)+g(486,291,.98,plates('sun'))+
   txt(556,291,'10',60,sun,'start',800)+txt(557,328,tr('Steel plates','Сталевих плит'),27,paper,'start');
- s+=rect(50,759,1100,50,'#172943',12)+txt(600,793,tr('Carbonize 4 coal in a coke furnace before crushing it.','Карбонізуйте 4 од. кам’яного вугілля в печі перед подрібненням.'),25,paper);
+ s+=rect(50,759,1100,50,'#172943',12)+txt(600,793,tr('Carbonize 4 coal in a standard furnace before crushing it.','Перед подрібненням карбонізуйте 4 од. кам’яного вугілля у звичайній печі.'),25,paper);
  return s+footer(h,'orange',tr("After reaching Muluna, you can also use steam crushers.","Після висадки на Мулуні можна використовувати й парові дробарки."));
 }
 
@@ -191,7 +285,7 @@ function techCard(k,key){
 }
 function science(uk){
  const h=1030, tr=(en,ua)=>uk?ua:en;
- let s=page(4,'iris',h,tr('The path to certification','Шлях до сертифікації'),tr('Four research packs. Totals cover the full route to Convergence ignition.','Чотири наукові пакети. Вказано загальну потребу до запалювання Конвергенції.'));
+ let s=page('research','iris',h,tr('The path to certification','Шлях до сертифікації'),tr('Four research packs. Totals cover the full route to Convergence ignition.','Чотири наукові пакети. Вказано загальну потребу до запалювання Конвергенції.'));
  let rows=[
  ['W','sun',tr('Engineering sample','Інженерний зразок'),tr('Circuits, engines and steel parts','Електросхеми, двигуни й сталеві деталі'),tr('3,140','3 140'),tr('628 batches × 5','628 партій × 5')],
  ['G','mint',tr('Biological sample','Біологічна проба'),tr('Process alien resin and cryoflux on Gaia.','Переробіть інопланетну смолу й кріофлюкс на Геї.'),tr('3,100','3 100'),tr('310 batches × 10','310 партій × 10')],
@@ -224,7 +318,7 @@ function power(k){
 }
 function matrix(uk){
  const tr=(en,ua)=>uk?ua:en;
- let h=1072,s=page(5,'sky',h,tr("Reference matrices on Gaia","Еталонні матриці на Геї"),tr("Return one sample to the synthesizer and send the other to the bench.","Один зразок поверніть у синтезатор, а другий передайте на стенд резонансу."));
+ let h=1072,s=page('matrix','sky',h,tr("Reference matrices on Gaia","Еталонні матриці на Геї"),tr("Return one sample to the synthesizer and send the other to the bench.","Один зразок поверніть у синтезатор, а другий передайте на стенд резонансу."));
  function label(x,k,art,title,note){
    return badge(x,301,k,art,.91)+txt(x,396,title,29,tones[k][0])+txt(x,429,note,23,paper,"middle",500);
  }
@@ -255,7 +349,7 @@ async function build(){
  for(const uk of [false,true]){
   const dest=path.join(__dirname,uk?"uk":"en");
   fs.mkdirSync(dest,{recursive:true});
-  for(const [slug,draw] of Object.entries({ore:oreFlow,yield:yields,steel,research:science,matrix})){
+  for(const [slug,draw] of Object.entries(charts)){
    const svg=draw(uk);
    fs.writeFileSync(path.join(dest,slug+".svg"),svg+"\n");
    await sharp(Buffer.from(svg),{density:108}).png({compressionLevel:9}).toFile(path.join(dest,slug+".png"));

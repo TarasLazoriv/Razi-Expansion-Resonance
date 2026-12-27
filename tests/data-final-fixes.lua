@@ -212,6 +212,26 @@ end
 assert(steam == 4, "overbroad steam crusher access")
 assert(has(raw.lab["kr-singularity-lab"].inputs,packs[4]))
 assert(not raw["assembling-machine"]["ei-small-simulator"].fixed_recipe)
+for _, name in ipairs({"ei-charcoal","ei-coke","ei-coke-charcoal"}) do
+  local r = raw.recipe[name]
+  assert(not r.hidden and has(r.categories,"smelting") and has(r.categories,"ei-coke-furnace"), name)
+end
+input("ei-charcoal","wood",2)
+output("ei-charcoal","ei-charcoal",3)
+input("ei-coke","coal",1)
+input("ei-coke-charcoal","ei-charcoal",1)
+output("ei-coke","ei-coke",1)
+output("ei-coke-charcoal","ei-coke",1)
+local old, dryer = raw.furnace["desiccation-furnace"], raw.furnace["rxr-electric-dryer"]
+assert(old.next_upgrade == dryer.name and dryer.fast_replaceable_group == old.fast_replaceable_group)
+assert(dryer.energy_source.type == "electric" and dryer.crafting_speed == 2 * old.crafting_speed)
+assert(dryer.module_slots == 2 and dryer.effect_receiver.uses_module_effects)
+assert(raw.item[dryer.name].place_result == dryer.name and dryer.minable.result == dryer.name)
+assert(has(dryer.crafting_categories,"desiccation") and not has(dryer.crafting_categories,"smelting"))
+assert(dryer.fluid_boxes[1].production_type=="output" and dryer.fluid_boxes[1].volume>=200)
+assert(serpent.line(dryer.fluid_boxes[1].pipe_connections)==serpent.line(old.fluid_boxes[1].pipe_connections))
+input("rxr-electric-dryer","desiccation-furnace",1)
+input("rxr-electric-dryer","ei-steam-engine",2)
 for name, ids in pairs({
   ["rxr-packager"]={"rxr-processor","rxr-wire","rxr-ecu","rxr-conductor"},
   ["rxr-matrix-bench"]={"rxr-matrix","rxr-magnet","rxr-field","rxr-final"},
@@ -222,7 +242,7 @@ for name, ids in pairs({
   ["steam-assembling-machine"]={"ei-ceramic"},
   ["muluna-steam-crusher"]={"ei-sand","ei-crushed-coke"},
   ["chemical-plant"]={"rxr-crystal","rxr-nucleation",packs[2]},
-  ["assembling-machine-3"]={"rxr-packager","rxr-matrix-bench",packs[1],packs[3]},
+  ["assembling-machine-3"]={"rxr-packager","rxr-matrix-bench","rxr-electric-dryer",packs[1],packs[3]},
   ["ei-nano-factory"]={packs[4]}
 }) do
   local machine=raw["assembling-machine"][name]

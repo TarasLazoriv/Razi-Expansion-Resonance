@@ -14,6 +14,7 @@ archive.legacy = set{
 -- Keep these IDs for placed machines, inventories and blueprints. Their jobs
 -- move to existing machines. Only acquisition of redundant hardware stops.
 archive.consolidated = set{
+  "ei-coke-furnace",
   "ei-metalworks-1", "ei-metalworks-2", "ei-metalworks-3", "ei-metalworks-4",
   "ei-crusher", "ei-advanced-crusher", "ei-advanced-centrifuge", "ei-neo-assembler",
   "ei-advanced-electric-mining-drill", "ei-advanced-chem-plant", "ei-advanced-refinery",

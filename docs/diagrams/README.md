@@ -4,21 +4,26 @@ The [English images](en/) are the primary set for the mod page. [Ukrainian image
 
 | Diagram | English | Ukrainian |
 | --- | --- | --- |
-| 01 · Iron and copper | [PNG](en/ore.png) · [SVG](en/ore.svg) | [PNG](uk/ore.png) · [SVG](uk/ore.svg) |
-| 02 · Plate yield | [PNG](en/yield.png) · [SVG](en/yield.svg) | [PNG](uk/yield.png) · [SVG](uk/yield.svg) |
-| 03 · Early steel | [PNG](en/steel.png) · [SVG](en/steel.svg) | [PNG](uk/steel.png) · [SVG](uk/steel.svg) |
-| 04 · Certification | [PNG](en/research.png) · [SVG](en/research.svg) | [PNG](uk/research.png) · [SVG](uk/research.svg) |
-| 05 · Reference matrices | [PNG](en/matrix.png) · [SVG](en/matrix.svg) | [PNG](uk/matrix.png) · [SVG](uk/matrix.svg) |
+| 01 · Research and machines | [PNG](en/integration.png) · [SVG](en/integration.svg) | [PNG](uk/integration.png) · [SVG](uk/integration.svg) |
+| 02 · Iron and copper | [PNG](en/ore.png) · [SVG](en/ore.svg) | [PNG](uk/ore.png) · [SVG](uk/ore.svg) |
+| 03 · Plate yield | [PNG](en/yield.png) · [SVG](en/yield.svg) | [PNG](uk/yield.png) · [SVG](uk/yield.svg) |
+| 04 · Early steel | [PNG](en/steel.png) · [SVG](en/steel.svg) | [PNG](uk/steel.png) · [SVG](uk/steel.svg) |
+| 05 · Certification | [PNG](en/research.png) · [SVG](en/research.svg) | [PNG](uk/research.png) · [SVG](uk/research.svg) |
+| 06 · Reference matrices | [PNG](en/matrix.png) · [SVG](en/matrix.svg) | [PNG](uk/matrix.png) · [SVG](uk/matrix.svg) |
 
 ## Reading the diagrams
 
-These figures use Resonance 0.1.3 and Razi Protocol 3.8.3 with standard research costs, normal quality and no modules. The diagrams highlight key materials. For supporting ingredients and equipment, see the [production notes](../../BALANCE.md) and [fluid reference](../../FLUIDS.md).
+These figures use Resonance 0.1.5 and Razi Protocol 3.8.3 with standard research costs, normal quality and no modules. The diagrams highlight key materials. For supporting ingredients and equipment, see the [production notes](../../BALANCE.md) and [fluid reference](../../FLUIDS.md).
 
 Ore yields are long-run averages. For instance, 100 ore yields 150 crushed ore on average. Enrichment consumes batches of nine, so a single run can leave a partial batch waiting for the next delivery. Each batch uses 25 water and 3 sulfuric acid. The charts exclude recovered ore and use standard casting. The calcite route includes the foundry’s native 50% bonus twice, once for melting and once for casting.
 
 The four science totals include certification. The 40 Q and 40 H consumed there count toward those totals. The matrix diagram shows costs per recipe batch. Producing supermagnets or energy control units requires matrices in addition to the 310 used for quantum research.
 
 ## English previews
+
+### Research and machines
+
+[![Research prerequisites and the 70 recipes that moved to existing equipment.](en/integration.png)](en/integration.svg)
 
 ### Iron and copper
 
@@ -42,7 +47,7 @@ The four science totals include certification. The 40 Q and 40 H consumed there 
 
 ## Mod Portal gallery
 
-The five diagrams above appear in the long description. Upload these separate 1600 × 900 PNGs to the gallery in order.
+The six diagrams above appear in the long description. Upload these separate 1600 × 900 PNGs to the gallery in order.
 
 | Gallery image | English | Ukrainian |
 | --- | --- | --- |
@@ -54,4 +59,4 @@ Run `node docs/diagrams/gallery.cjs` to redraw the gallery. Run `python tools/mo
 
 ## Regeneration
 
-Run `node docs/diagrams/build.cjs` from the repository root with the same `sharp` dependency used by the machine artwork. The generator draws all icons and lettering locally. It writes only the ten SVGs and their matching PNGs. The reference renders used Sharp 0.35.5 on Windows with Segoe UI and Consolas. Check line lengths if using substitute fonts.
+Run `node docs/diagrams/build.cjs` from the repository root with the same `sharp` dependency used by the machine artwork. The generator draws all icons and lettering locally. It writes only the twelve SVGs and their matching PNGs. The reference renders used Sharp 0.35.5 on Windows with Segoe UI and Consolas. Check line lengths if using substitute fonts.

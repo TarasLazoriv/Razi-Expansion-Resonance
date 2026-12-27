@@ -14,8 +14,8 @@ name, version = meta['name'], meta['version']
 # Keep this list synchronized with its supported languages, excluding Russian.
 languages = {'en', 'uk'}
 pack_ids = {'ei-'+x+'-age-tech' for x in ('electricity','alien-computer','quantum','black-hole-exotic')}
-machines = {'rxr-packager','rxr-matrix-bench'}
-items = machines | {'rxr-matrix','rxr-report'}
+machines = {'rxr-packager':256, 'rxr-matrix-bench':384, 'rxr-electric-dryer':192}
+items = machines.keys() | {'rxr-matrix','rxr-report'}
 newtech = {'rxr-'+x for x in ('packaging','resonance','magnetics','control','certification')}
 recipes = set(re.findall(r'batch\("([\w-]+)"', (ROOT/'prototypes/recipes.lua').read_text('utf-8')))
 recipes = {'rxr-'+x for x in recipes}
@@ -42,7 +42,7 @@ def locale(lang):
 def check():
     assert name == 'razi-expansion-resonance' and meta['title'] == 'Razi Expansion - Resonance'
     assert {p.name for p in (ROOT/'locale').iterdir() if p.is_dir()} == languages
-    assert len(recipes) == 16
+    assert len(recipes) == 17
     assert not any(re.search(r'(?<![\w-])razi-protocol(?![\w-])', d) for d in meta['dependencies'])
     assert [d for d in meta['dependencies'] if 'razi-protocol-balance' in d] == ['! razi-protocol-balance']
     assert (ROOT/'changelog.txt').read_text(encoding='utf8').splitlines()[1] == 'Version: '+version
@@ -109,8 +109,7 @@ def check():
     for i in recipes|newtech|{'pack-w','pack-g','pack-q','pack-h'}:
         size=128 if i in newtech else 64
         assert dimensions(ROOT/'graphics/icons'/(i+'.png'))==(size,size), i
-    for i in machines:
-        sz = 256 if i=='rxr-packager' else 384
+    for i, sz in machines.items():
         for suffix in ('','-idle','-status','-work','-shadow'):
             size = (sz*6,sz*4) if suffix=='-work' else (sz,sz)
             assert dimensions(ROOT/'graphics/machines'/(i+suffix+'.png'))==size,(i,suffix)

@@ -2,9 +2,11 @@
 
 **Resonance** is an expansion for [Razi Protocol](https://mods.factorio.com/mod/razi-protocol) built around **deep integration of Exotic Space Industries into Razi Expansion**. The two now share machines, production lines and a research path from your first steel on Nauvis to Convergence.
 
-**Shared production.** Before your first rocket, use Krastorio crushers to prepare the ingredients for the Exotic Industries steel blend. Four 248k machines take over 43 recipes for washing, melting, casting and crystal growth.
+**Shared production.** You can run 70 Exotic Industries recipes on machines you already use. Start by making charcoal in a stone furnace. Later, four 248k machines handle 43 of those recipes for ore washing, melting, casting and crystal growth.
 
 **Shared research.** Resonance retires eight redundant science packs. Four specialized packs take you from engineering on Nauvis through alien biology on Gaia to quantum research and orbital certification. That certification unlocks Convergence ignition.
+
+![Four Exotic Industries research requirements merge into three technologies, and 70 recipes move to existing machines](diagrams/en/integration.png)
 
 ## Follow the metal
 
@@ -24,11 +26,15 @@ Figures are long-run averages for standard casting at normal quality, without mo
 
 ## Make steel before launch
 
+Research **Coal carbonization** to use all three recipes in standard furnaces, starting with the stone furnace. Two wood yield three charcoal. One coal or one charcoal yields one carbonized coal. Existing coke furnaces keep working.
+
 Run two Krastorio crushers in parallel. Feed one iron plates and the other carbonized coal. Mix the powders, then smelt the blend. The steam crusher on Muluna gives you another option later.
 
 ![Early steel from iron plates and carbonized coal](diagrams/en/steel.png)
 
 Keep specialized machines for deep drilling, alien biology and resonance processing.
+
+The **electric drying furnace** unlocks alongside the electric furnace. Combine a drying furnace, two compact steam engines, four steel plates and two advanced circuits. It dries twice as fast, uses 300 kW and fits the same 2×2 space. Keep the steam outlet connected so the line can run continuously.
 
 ## Research on Gaia
 

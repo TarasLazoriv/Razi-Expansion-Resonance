@@ -82,6 +82,25 @@ function pulse(p,on){
     disc(0,0,r,"core","none")+disc(0,0,r*.55,"none",on?"#acfff4":"#2caa99",2))+
     repeat(4,()=>lamp(-7,-130,on)+group("rotate(45)",box(-4,-129,8,21,signal,2,"none")))
 }
+// A pair of brass steam cylinders flank a hot-air blower and its heater bank.
+function dryer(){
+ return base(57)+
+  pipe("M-43 30 V-31 Q-43 -44 -31 -44 H31 Q43 -44 43 -31 V30","copper")+
+  many(2,i=>at(i?43:-43,-5,
+    box(-11,-28,22,56,"carbon",6)+box(-9,-26,18,50,"brass",6)+
+    many(4,j=>box(-11,-21+j*12,22,5,"steel",1))+
+    box(-6,22,12,9,"copper",2)+screw(0,-28)))+
+  at(0,-9,disc(0,3,38,"carbon")+disc(0,0,38,"steel")+disc(0,0,34,"enamel")+
+    disc(0,0,28,"carbon")+repeat(8,()=>disc(0,-31,1.9,"brass")))+
+  box(-39,26,78,23,"steel",5)+box(-35,28,70,17,"carbon",3)+
+  many(2,i=>at(i?29:-29,37,screw(0,0)))
+}
+function blower(p,on){
+ const rotor=group("rotate("+(p*30/Math.PI)+")",repeat(6,()=>
+   '<path d="M-4 -5 Q-16 -16 -6 -24 Q6 -26 10 -20 Q1 -17 3 -6 Z" fill="url(#steel)" stroke="#0b1114" stroke-width="1.4"/>'))
+ return at(0,-9,disc(0,0,26,on?"coil":"iron")+rotor+disc(0,0,9,"brass")+screw(0,0))+
+  many(2,i=>box(-21,31+7*i,42,4,on?"coil":"iron",1,"none"))+lamp(-7,45,on)
+}
 function svg(w,body){
  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}" viewBox="${-w/2} ${-w/2} ${w} ${w}"><defs>${defs}</defs>${body}</svg>`)
 }
@@ -91,7 +110,8 @@ async function make(name,w,body,run,r){
  const shadow='<g opacity=".48">'+box(-r+9,-r-1,r*2+20,r*2+9,"#000000",16,"none")+'</g>'
  await sharp(svg(w,shadow)).png().toFile(out+"-shadow.png")
  await sharp(svg(w,run(0,false))).png().toFile(out+"-idle.png")
- const led = name==="rxr-packager"
+ const led = name==="rxr-electric-dryer" ? box(-7,45,14,5,"#ffffff",1,"none")
+   : name==="rxr-packager"
    ? box(1,69,14,5,"#ffffff",1,"none")
    : repeat(4,()=>box(-7,-130,14,5,"#ffffff",1,"none")+
        group("rotate(45)",box(-4,-129,8,21,"#ffffff",2,"none")))
@@ -101,6 +121,7 @@ async function make(name,w,body,run,r){
  await sharp(svg(2*r+16,body+run(0,true))).resize(64,64).png().toFile(path.join(destination,"icons",name+".png"))
 }
 async function render(){
+ await make("rxr-electric-dryer",192,dryer(),blower,57)
  await make("rxr-packager",256,packager(),press,87)
  await make("rxr-matrix-bench",384,bench(),pulse,148)
 }

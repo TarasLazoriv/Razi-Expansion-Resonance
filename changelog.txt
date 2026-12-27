@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.5
+Date: 2026-12-27
+  Features:
+    - Standard furnaces, starting with stone furnaces, can now make charcoal from wood and carbonize coal or charcoal after you research Coal carbonization.
+    - Retire the separate coke furnace from crafting and research. Existing coke furnaces keep working.
+    - Unlock the electric drying furnace alongside the electric furnace. Upgrade a drying furnace with two compact steam engines, four steel plates and two advanced circuits. It dries twice as fast and keeps the same steam outlet.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.4
 Date: 2026-12-26
   Graphics:

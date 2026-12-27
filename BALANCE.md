@@ -54,10 +54,11 @@ Supermagnets inherit Vesta's surface requirements. Build the bench there and sup
 
 ## One machine per job
 
-The integrated Expansion rules retire 21 containers, four loaders and four tanks. Resonance first retired five early machines. The second pass retires 24 more equipment types from production. The tally counts hardware, excluding recipes for upgrades, synthetic copies and variants.
+The integrated Expansion rules retire 21 containers, four loaders and four tanks. After the first five early machines, Resonance retired another 24 equipment types in 0.1.3 and the coke furnace in 0.1.5. The tally counts hardware, excluding recipes for upgrades, synthetic copies and variants.
 
 | Former EI equipment | Count | Where the work goes |
 | --- | ---: | --- |
+| Coke furnace | 1 | Standard smelting after Coal carbonization. Two wood make three charcoal. One coal or one charcoal makes one carbonized coal. Placed furnaces keep the same recipes. |
 | Metalworks I–IV | 4 | Existing furnaces and assemblers. Twelve copies used the same inputs, outputs and durations. Original metalworks retain their private recipes. |
 | Electric and advanced crushers | 2 | Electric crusher or big crusher for 18 jobs. The automatic Krastorio crusher gets only three unambiguous inputs. |
 | Purifier, arc furnace, caster, grower | 4 | Their 248k counterparts take 14 wash, 16 melting, 7 casting and 6 growth recipes. Set the recipe before connecting pipes. |
@@ -156,6 +157,7 @@ The table uses standard casting without pickling. Gold and platinum benefit from
 
 | Раніше в EI | Тепер |
 | --- | --- |
+| Коксова піч | Усі три рецепти доступні у звичайних печах після дослідження «Карбонізація вугілля». Старі печі працюють і далі. |
 | Чотири металообробні верстати | Звичайні печі й складальні автомати |
 | Дві електричні дробарки | Електрична та велика дробарки збірки. Для сталевої суміші також підійде K2 |
 | Очисник, дугова піч, ливарня, вирощувач | Відповідні машини 248k. Спершу виберіть рецепт, а потім під’єднуйте труби |

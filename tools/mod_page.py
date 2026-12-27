@@ -88,7 +88,7 @@ def build(lang, archive):
             body = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', escape(block))
             body = re.sub(r'\[([^\]]+)\]\((https://[^\s)]+)\)', r'<a href="\2">\1</a>', body)
             chunks.append(f'<p>{body}</p>')
-    assert figures == ['ore','yield','steel','research','matrix']
+    assert figures == ['integration','ore','yield','steel','research','matrix']
     switch = 'Українською' if en else 'English'
     other = 'uk' if en else 'en'
     close = 'Close' if en else 'Закрити'

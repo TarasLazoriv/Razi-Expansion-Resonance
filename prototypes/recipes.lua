@@ -94,6 +94,11 @@ batch("final", "rxr-imprint", 32, item("kr-energy-control-unit", 10), {
   item("kr-lithium-sulfur-battery", 12), item("activated-carbon", 8),
 })
 
+batch("electric-dryer", "crafting", 5, item("rxr-electric-dryer", 1), {
+  item("desiccation-furnace", 1), item("ei-steam-engine", 2),
+  item("steel-plate", 4), item("advanced-circuit", 2),
+})
+
 local gaia_only = {["rxr-seed"] = true, ["rxr-reseed"] = true, ["rxr-matrix"] = true}
 
 local function configure(recipe, spec)

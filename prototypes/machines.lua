@@ -41,7 +41,43 @@ local function pictures(spec)
   }
 end
 
+-- Preserve Lignumis' footprint, reversible steam outlet and automatic recipe selection.
+local function define_dryer()
+  local id = "rxr-electric-dryer"
+  local icon = graphics .. "icons/" .. id .. ".png"
+  local item = table.deepcopy(data.raw.item["desiccation-furnace"])
+  item.name, item.place_result = id, id
+  item.icon, item.icons, item.icon_size = icon, nil, 64
+  item.localised_name, item.localised_description = nil, nil
+  item.order = (item.order or "") .. "-b[electric]"
+  item.weight, item.auto_recycle = 10 * kg, false
+
+  local dryer = table.deepcopy(data.raw.furnace["desiccation-furnace"])
+  dryer.name, dryer.next_upgrade = id, nil
+  dryer.icon, dryer.icons, dryer.icon_size = icon, nil, 64
+  dryer.localised_name, dryer.localised_description = nil, nil
+  dryer.minable = {mining_time = 0.4, result = id}
+  dryer.max_health = 300
+  dryer.crafting_speed = 2
+  dryer.energy_source = {type = "electric", usage_priority = "secondary-input",
+                         emissions_per_minute = {pollution = 1}}
+  dryer.energy_usage = "300kW"
+  -- The burner model inherits the stone furnace's disabled module effects.
+  dryer.module_slots = 2
+  dryer.effect_receiver = {uses_module_effects = true, uses_beacon_effects = true, uses_surface_effects = true}
+  dryer.allowed_effects = {"consumption", "speed", "pollution"}
+  dryer.icons_positioning = {{inventory_index = defines.inventory.crafter_modules, shift = {0, 0.56}}}
+  local electric = data.raw.furnace["electric-furnace"] or data.raw["assembling-machine"]["electric-furnace"]
+  dryer.working_sound = table.deepcopy(electric.working_sound)
+  dryer.open_sound, dryer.close_sound = electric.open_sound, electric.close_sound
+  dryer.impact_category = "metal"
+  dryer.graphics_set = pictures{name = id, side = 2}
+  dryer.graphics_set_flipped, dryer.water_reflection = nil, nil
+  data:extend({item, dryer})
+end
+
 function machines.define()
+  define_dryer()
   local origin = data.raw["assembling-machine"]["assembling-machine-2"]
   for _, spec in ipairs(specs) do
     local side = spec.side / 2
@@ -100,6 +136,15 @@ end
 function machines.apply()
   local labs = data.raw.lab
   local assemblers = data.raw["assembling-machine"]
+  local dryer = data.raw.furnace["desiccation-furnace"]
+  dryer.next_upgrade = dryer.next_upgrade or "rxr-electric-dryer"
+
+  -- Standard smelters share the original EI recipes and research. Keep the
+  -- original category as well so placed coke furnaces can finish their jobs.
+  for _, name in ipairs({"ei-charcoal", "ei-coke", "ei-coke-charcoal"}) do
+    add_category(name, "smelting")
+  end
+
   include(labs["kr-singularity-lab"].inputs, "ei-black-hole-exotic-age-tech")
   for _, pack in ipairs({"automation-science-pack", "logistic-science-pack", "ei-electricity-age-tech"}) do
     include(labs["ei-dark-age-lab"].inputs, pack)

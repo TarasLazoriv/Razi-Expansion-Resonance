@@ -208,7 +208,7 @@ def test(root):
         raise SystemExit(1)
     if args.legacy_ore and not result.get("ore_migration"):
         raise RuntimeError("Missing ore and fluid migration check")
-    if args.production and result.get("production_cycles") != 92:
+    if args.production and result.get("production_cycles") != result["machine_assignments"]:
         raise RuntimeError("Incomplete manufacturing simulation")
 
 

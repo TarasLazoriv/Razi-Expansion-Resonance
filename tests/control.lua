@@ -150,7 +150,16 @@ script.on_event(defines.events.on_tick, function()
     end
   end
   report.new_recipes = total
-  check(total == 16, "number of new recipes")
+  check(total == 17, "number of new recipes")
+  for _, recipe in ipairs{"ei-charcoal","ei-coke","ei-coke-charcoal"} do
+    check(f.recipes[recipe].enabled == f.technologies["ei-coke-processing"].researched, "unlock mismatch "..recipe)
+  end
+  report.electric_dryer_unlocked = f.recipes["rxr-electric-dryer"].enabled
+  report.coke_furnace_unlocked = f.recipes["ei-coke-furnace"].enabled
+  report.coke_furnaces = 0
+  for _, surface in pairs(game.surfaces) do
+    report.coke_furnaces = report.coke_furnaces + surface.count_entities_filtered{name="ei-coke-furnace",force=f}
+  end
   local hidden = 0
   for name in pairs(archive.hidden) do
     local r = f.recipes[name]
@@ -222,7 +231,7 @@ script.on_event(defines.events.on_tick, function()
   -- still bind on the correct world, with each world's own conditions.
   local destinations = {
     ["ei-growing"]="el_grower", ["ei-arc-furnace"]="el_arc_furnace",
-    ["ei-purifier"]="el_purifier", ["ei-casting"]="el_caster",
+    ["ei-purifier"]="el_purifier", ["ei-casting"]="el_caster", ["ei-coke-furnace"]="stone-furnace",
     ["ei-crushing"]="electric-crusher", ["ei-advanced-chem-plant"]="chemical-plant",
     ["ei-advanced-refinery"]="oil-refinery"
   }
@@ -246,7 +255,7 @@ script.on_event(defines.events.on_tick, function()
     end
   end
   report.transferred = transfers
-  check(transfers==67,"unexpected number of transferred recipes " .. transfers)
+  check(transfers==70,"unexpected number of transferred recipes " .. transfers)
   local gaia = {["rxr-seed"]=true, ["rxr-matrix"]=true, ["rxr-reseed"]=true, [packs[2]]=true}
   storage.jobs, storage.report, storage.start = {}, report, game.tick
   local tests = {
@@ -261,18 +270,22 @@ script.on_event(defines.events.on_tick, function()
     ["electric-crusher"]={"ei-crushed-copper"},
     ["big-crusher"]={"ei-crushed-neodym"},
     ["el_purifier"]={"ei-pure-crushed-neodym","el_dirty_water_vent_2","el_dirty_water_landfill"},
-    ["electric-furnace"]={},
+    ["rxr-electric-dryer"]={"moist-stromatolite-remnant-desiccation"},
     ["el_arc_furnace"]={"ei-molten-neodym"},
     ["el_caster"]={"ei-cast-neodym-ingot","el_cast_pure_steel"},
     ["ei-arc-furnace"]={"el_arc_pure_iron"},
     ["ei-caster"]={"el_cast_pure_copper"},
     ["el_grower"]={"ei-high-energy-crystal-growing"},
     ["ei-metalworks-1"]={"ei-iron-mechanical-parts-metalworks"},
-    ["assembling-machine-3"]={"rxr-packager","rxr-matrix-bench",packs[1],packs[3],"empty-ei-dirty-water-barrel","empty-kr-dirty-water-barrel",
+    ["assembling-machine-3"]={"rxr-packager","rxr-matrix-bench","rxr-electric-dryer",packs[1],packs[3],"empty-ei-dirty-water-barrel","empty-kr-dirty-water-barrel",
                                "el_arc_pure_iron-barrel","empty-el_arc_pure_copper-barrel","fi_flourite","el_lithium_ore"},
     ["ei-nano-factory"]={packs[4]},
     ["kr-crusher"]={"ei-crushed-iron", "ei-crushed-iron-mechanical-parts", "ei-crushed-coke"}
   }
+  for _, machine in ipairs{"stone-furnace","steel-furnace","electric-furnace","industrial-furnace",
+                           "kr-advanced-furnace","ei-coke-furnace"} do
+    tests[machine] = {"ei-charcoal","ei-coke","ei-coke-charcoal"}
+  end
   for _, m in ipairs{"iron","copper"} do
     for _, recipe in ipairs{"ei-"..m.."-chunk-purifier", "el_purify_"..m, "razi-purify-enriched-"..m} do
       table.insert(tests.el_purifier,recipe)
@@ -307,13 +320,17 @@ script.on_event(defines.events.on_tick, function()
               recipe .. " incompatible with " .. trial.name .. "/" .. key)
       end
       r.enabled = true
-      local pos = {-45 + 10*(bound % 10), -45 + 10*math.floor(bound/10)}
+      local pos = {-50 + 10*(bound % 11), -50 + 10*math.floor(bound/11)}
       local entity = trial.create_entity{name=machine,position=pos,force=f}
       if entity then
         if entity.type~="furnace" then
           entity.set_recipe(recipe)
           local result = entity.get_recipe()
           check(result and result.name==recipe, "assignment failed " .. machine .. "/" .. recipe)
+        end
+        -- Supply fuel separately so wood and coal go into the ingredient slot.
+        if entity.burner then
+          check(entity.get_fuel_inventory().insert{name="coal",count=2} > 0, "fuel rejected "..machine)
         end
         -- Two ordinary crafts in the foundry must deliver three batches,
         -- including the +50% innate bonus, with no modules supplied.
@@ -323,15 +340,21 @@ script.on_event(defines.events.on_tick, function()
           local inserted
           if i.type=="fluid" then
             inserted=entity.insert_fluid{name=i.name, amount=required, temperature=prototypes.fluid[i.name].default_temperature}
+          elseif entity.burner then
+            inserted=entity.get_inventory(defines.inventory.crafter_input).insert{name=i.name,count=required}
           else
             inserted=entity.insert{name=i.name,count=required}
           end
           check(inserted>=required-0.001, recipe .. " did not accept " .. i.name .. " (".. inserted .. "/" .. required .. ")")
         end
         local p = r.products[1]
-        -- Both washers list wastewater first. Check the actual solid instead.
+        -- Check the washers' solid output and the dryer's guaranteed steam, not its random peat.
         for _, product in pairs(r.products) do
+          if machine=="rxr-electric-dryer" and product.name=="steam" then p=product end
           if product.name=="el_pure_iron" or product.name=="el_pure_copper" or product.name:find("^razi%-purified%-") then p=product end
+        end
+        if machine=="rxr-electric-dryer" then
+          check(p.name=="steam" and p.amount==200, "dryer steam output")
         end
         local expected_amount = p.amount * (machine=="foundry" and 3 or 1)
         table.insert(storage.jobs, {machine=entity,id=recipe,product=p.name,amount=expected_amount,fluid=p.type=="fluid"})
@@ -343,7 +366,7 @@ script.on_event(defines.events.on_tick, function()
     end
   end
   report.machine_assignments = bound
-  check(bound==92,"incomplete machine checks")
+  check(bound==112,"incomplete machine checks")
   report.nauvis = {}
   for _, n in ipairs{"ei-deep-drill","ei-crystal-accumulator","ei-farstation"} do
     report.nauvis[n] = game.surfaces.nauvis.count_entities_filtered{name=n,force=f}

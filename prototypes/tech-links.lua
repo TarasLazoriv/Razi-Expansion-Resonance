@@ -21,6 +21,7 @@ return {
     ["ei-advanced-motor"] = {"ei-cryodust"},
     ["ei-crushed-coke"] = {"ei-steam-crusher", "ei-nano-factory"},
     ["ei-high-tech-parts"] = {"ei-exotic-age"},
+    ["rxr-electric-dryer"] = {"advanced-material-processing-2"},
     ["rxr-packager"] = {"rxr-packaging"},
     ["rxr-processor"] = {"rxr-packaging"},
     ["rxr-wire"] = {"rxr-packaging"},
